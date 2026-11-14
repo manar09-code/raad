@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ra’ad</title>
+  <title>Ra’ad – Restaurant</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -19,13 +19,67 @@
       <button class="btn btn-ghost" onclick="logout()" data-i18n="common.logout"></button>
     </div>
   </header>
-  <main class="container"><div class="card"><h2>restaurant (coming next)</h2></div></main>
+
+  <main class="container">
+    <div class="card statusbar">
+      <div>
+        <h2 id="restName"></h2>
+        <div id="restMeta" class="order-meta"></div>
+      </div>
+      <div class="topbar-right">
+        <span id="openBadge" class="badge"></span>
+        <button id="toggleOpen" class="btn btn-dark btn-sm"></button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="orders"><span data-i18n="tab.orders"></span><span id="pendingCount" class="count hidden"></span></button>
+      <button class="tab" data-tab="menu" data-i18n="tab.menu"></button>
+    </div>
+
+    <section id="ordersPanel">
+      <div class="toolbar">
+        <label for="statusFilter" style="margin:0" data-i18n="orders.filter"></label>
+        <select id="statusFilter"></select>
+      </div>
+      <div id="ordersList" class="orders-grid"></div>
+    </section>
+
+    <section id="menuPanel" class="hidden">
+      <form id="dishForm" class="card">
+        <h3 id="formTitle"></h3>
+        <div class="form-grid">
+          <div><label for="dishName" data-i18n="menu.name"></label><input id="dishName" required></div>
+          <div><label for="dishPrice" data-i18n="menu.price"></label><input id="dishPrice" type="number" step="0.001" min="0" required></div>
+          <div><label for="dishCategory" data-i18n="menu.category"></label><input id="dishCategory"></div>
+          <div><label for="dishDescription" data-i18n="menu.description"></label><input id="dishDescription"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit" data-i18n="menu.save"></button>
+          <button id="cancelEdit" class="btn btn-ghost hidden" type="button" data-i18n="menu.cancel"></button>
+        </div>
+        <div id="formError" class="error"></div>
+      </form>
+
+      <div class="card mt">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="menu.name"></th>
+              <th data-i18n="menu.category"></th>
+              <th data-i18n="menu.price"></th>
+              <th data-i18n="menu.state"></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="menuBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
   <script src="/js/i18n.js"></script>
   <script src="/js/api.js"></script>
-  <script>
-    const user = requireRole('restaurant');
-    document.getElementById('who').textContent = user.name;
-    applyLang();
-  </script>
+  <script src="/js/restaurant.js"></script>
 </body>
 </html>
