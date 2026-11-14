@@ -18,6 +18,8 @@ app.use('/api/restaurants', require('./routes/restaurants'));
 app.use('/api/menu', require('./routes/menu'));
 app.use('/api/admin', require('./routes/admin'));
 
+app.use('/api/orders', require('./routes/orders'));
+
 // Any error thrown in a route ends here
 app.use((err, req, res, next) => {
   res.status(500).json({ message: err.message });
@@ -30,6 +32,7 @@ connectDB()
     console.error('Database error:', err.message);
     process.exit(1);
   });
+
 
 
 
