@@ -12,6 +12,8 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', app: "Ra'ad API" });
 });
 
+app.use('/api/auth', require('./routes/auth'));
+
 const PORT = process.env.PORT || 5000;
 
 connectDB()
@@ -20,4 +22,5 @@ connectDB()
     console.error('Database error:', err.message);
     process.exit(1);
   });
+
 
