@@ -1,0 +1,33 @@
+:root{--navy:#14182B;--navy2:#1F2547;--yellow:#F5B921;--blue:#2A4BD7;--bg:#F4F1EA;--line:#DDD7C8;--muted:#6B6A66;--ok:#1E8E5A;--bad:#C0392B}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--navy);line-height:1.4}
+h1,h2,h3{margin:0}
+.container{max-width:1100px;margin:0 auto;padding:24px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px;background:var(--navy);color:#F4F1EA}
+.topbar h1{font-size:22px;color:var(--yellow)}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--yellow);color:var(--navy)}
+.btn-dark{background:var(--navy);color:#fff}
+.btn-ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-bad{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--navy)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.error{color:var(--bad);min-height:20px;margin-top:10px;font-size:14px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--muted);font-weight:600}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#E8E4D8}
+.lang-switch{display:flex;gap:4px}
+.lang-switch button{background:transparent;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:8px;padding:4px 10px;cursor:pointer}
+.lang-switch button.active{background:var(--yellow);color:var(--navy);border-color:var(--yellow)}
+.login-page{min-height:100vh;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:100%;max-width:400px;color:#F4F1EA}
+.login-box .brand{text-align:center;color:var(--yellow);font-size:44px;font-weight:800;margin-bottom:4px}
+.login-box .tagline{text-align:center;margin-bottom:20px;opacity:.85}
+.login-box .lang-switch{justify-content:center;margin-bottom:18px}
+.login-box .card{color:var(--navy)}
+.login-box .btn{width:100%;margin-top:16px}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ra’ad</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-page">
+  <div class="login-box">
+    <div class="brand">Ra’ad</div>
+    <div class="tagline" data-i18n="login.tagline"></div>
+    <div class="lang-switch">
+      <button data-lang="fr" onclick="setLang('fr')">FR</button>
+      <button data-lang="en" onclick="setLang('en')">EN</button>
+      <button data-lang="ar" onclick="setLang('ar')">عربي</button>
+    </div>
+    <form id="loginForm" class="card">
+      <label for="email" data-i18n="login.email"></label>
+      <input id="email" name="email" type="email" required>
+      <label for="password" data-i18n="login.password"></label>
+      <input id="password" name="password" type="password" required>
+      <button class="btn btn-primary" type="submit" data-i18n="login.submit"></button>
+      <div id="error" class="error"></div>
+    </form>
+  </div>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    const form = document.getElementById('loginForm');
+    const errorBox = document.getElementById('error');
+
+    // Restaurants and admins use the web app; clients and drivers use the mobile apps
+    function go(role) { location.href = role === 'admin' ? '/admin.html' : '/restaurant.html'; }
+
+    const existing = getUser();
+    if (existing && (existing.role === 'restaurant' || existing.role === 'admin')) go(existing.role);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.textContent = '';
+      try {
+        const data = await api('POST', '/auth/login', { email: form.email.value, password: form.password.value });
+        if (data.user.role !== 'restaurant' && data.user.role !== 'admin') {
+          errorBox.textContent = t('login.wrongRole');
+          return;
+        }
+        saveSession(data.token, data.user);
+        go(data.user.role);
+      } catch (err) {
+        errorBox.textContent = err.status === 401 ? t('login.error') : err.message;
+      }
+    });
+
+    applyLang();
+  </script>
+</body>
+</html>

@@ -7,6 +7,7 @@ const connectDB = require('./config/db');
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(express.static(require('path').join(__dirname, '..', '..', 'web')));
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', app: "Ra'ad API" });
@@ -32,6 +33,7 @@ connectDB()
     console.error('Database error:', err.message);
     process.exit(1);
   });
+
 
 
 
