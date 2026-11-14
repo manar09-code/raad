@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ra’ad</title>
+  <title>Ra’ad – Admin</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -19,13 +19,76 @@
       <button class="btn btn-ghost" onclick="logout()" data-i18n="common.logout"></button>
     </div>
   </header>
-  <main class="container"><div class="card"><h2>admin (coming next)</h2></div></main>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab active" data-tab="stats" data-i18n="tab.stats"></button>
+      <button class="tab" data-tab="restaurants" data-i18n="tab.restaurants"></button>
+      <button class="tab" data-tab="users" data-i18n="tab.users"></button>
+      <button class="tab" data-tab="payments" data-i18n="tab.payments"></button>
+    </div>
+
+    <section id="statsPanel">
+      <div id="statCards" class="stats-grid"></div>
+      <div class="card mt">
+        <h3 data-i18n="stats.byStatus"></h3>
+        <div id="statusBars"></div>
+      </div>
+      <div class="card mt">
+        <h3 data-i18n="stats.perRestaurant"></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-i18n="stats.restaurant"></th><th data-i18n="stats.ordersCol"></th><th data-i18n="stats.revenueCol"></th></tr></thead>
+            <tbody id="perRestaurantBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="restaurantsPanel" class="hidden">
+      <form id="restForm" class="card">
+        <h3 data-i18n="rest.add"></h3>
+        <div class="form-grid">
+          <div><label for="fOwnerName" data-i18n="rest.ownerName"></label><input id="fOwnerName" required></div>
+          <div><label for="fEmail" data-i18n="rest.email"></label><input id="fEmail" type="email" required></div>
+          <div><label for="fPassword" data-i18n="rest.password"></label><input id="fPassword" type="password" minlength="6" required></div>
+          <div><label for="fName" data-i18n="rest.name"></label><input id="fName" required></div>
+          <div><label for="fCuisine" data-i18n="rest.cuisine"></label><input id="fCuisine"></div>
+          <div><label for="fCity" data-i18n="rest.city"></label><input id="fCity"></div>
+          <div><label for="fPhone" data-i18n="rest.phone"></label><input id="fPhone"></div>
+        </div>
+        <div class="actions"><button class="btn btn-primary" type="submit" data-i18n="rest.create"></button></div>
+        <div id="restMsg" class="error"></div>
+      </form>
+      <div class="card mt table-wrap">
+        <table>
+          <thead><tr><th data-i18n="rest.name"></th><th data-i18n="rest.cuisine"></th><th data-i18n="rest.city"></th><th data-i18n="rest.owner"></th><th data-i18n="rest.state"></th><th></th></tr></thead>
+          <tbody id="restBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="usersPanel" class="hidden">
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th data-i18n="users.name"></th><th data-i18n="users.email"></th><th data-i18n="users.role"></th><th data-i18n="users.phone"></th><th data-i18n="users.state"></th><th></th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="paymentsPanel" class="hidden">
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th data-i18n="pay.date"></th><th data-i18n="pay.order"></th><th data-i18n="pay.type"></th><th data-i18n="pay.method"></th><th data-i18n="pay.amount"></th><th data-i18n="pay.status"></th><th data-i18n="pay.ref"></th></tr></thead>
+          <tbody id="paymentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
   <script src="/js/i18n.js"></script>
   <script src="/js/api.js"></script>
-  <script>
-    const user = requireRole('admin');
-    document.getElementById('who').textContent = user.name;
-    applyLang();
-  </script>
+  <script src="/js/admin.js"></script>
 </body>
 </html>
