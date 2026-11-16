@@ -1,0 +1,177 @@
+package com.raad.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.raad.app.R
+import com.raad.app.data.Cart
+import com.raad.app.data.MenuItem
+
+// Menu of one restaurant: dishes grouped by category, with + and - buttons
+@Composable
+fun MenuScreen(
+    restaurantId: String,
+    onBack: () -> Unit,
+    onOpenCart: () -> Unit,
+    onLogout: () -> Unit,
+    vm: MenuViewModel = viewModel()
+) {
+    val state by vm.state.collectAsState()
+    var pending by remember { mutableStateOf<MenuItem?>(null) }
+
+    LaunchedEffect(restaurantId) { vm.load(restaurantId) }
+    LaunchedEffect(state.unauthorized) { if (state.unauthorized) onLogout() }
+
+    val detail = state.data
+
+    Column(Modifier.fillMaxSize()) {
+        TextButton(onClick = onBack, modifier = Modifier.padding(horizontal = 8.dp)) {
+            Text(stringResource(R.string.back))
+        }
+
+        when {
+            state.loading -> CenteredLoading()
+            state.error || detail == null -> Column(
+                modifier = Modifier.fillMaxSize().padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(stringResource(R.string.error_network))
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = { vm.load(restaurantId) }) { Text(stringResource(R.string.retry)) }
+            }
+            else -> {
+                val menuData = detail ?: return@Column
+                val restaurant = menuData.restaurant
+                val grouped = menuData.menu.groupBy { it.category.orEmpty() }
+
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                restaurant.name,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatusBadge(restaurant.isOpen)
+                        }
+                        Text(
+                            listOfNotNull(restaurant.cuisine, restaurant.city).joinToString(" · "),
+                            color = Color(0xFF6B6A66)
+                        )
+                        if (!restaurant.isOpen) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(stringResource(R.string.closed_notice), color = Color(0xFFC0392B))
+                        }
+                        if (menuData.menu.isEmpty()) {
+                            Spacer(Modifier.height(16.dp))
+                            Text(stringResource(R.string.empty_menu))
+                        }
+                    }
+                    grouped.forEach { (category, dishes) ->
+                        item(key = "category-$category") {
+                            Spacer(Modifier.height(16.dp))
+                            Text(category, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
+                        items(dishes, key = { it.id }) { dish ->
+                            DishRow(
+                                dish = dish,
+                                quantity = Cart.quantityOf(dish.id),
+                                enabled = restaurant.isOpen,
+                                onAdd = {
+                                    val other = Cart.restaurantId
+                                    if (other != null && other != restaurant.id) pending = dish
+                                    else Cart.add(restaurant, dish)
+                                },
+                                onRemove = { Cart.remove(dish.id) }
+                            )
+                        }
+                    }
+                }
+
+                if (Cart.count > 0) {
+                    Button(
+                        onClick = onOpenCart,
+                        modifier = Modifier.fillMaxWidth().padding(16.dp)
+                    ) {
+                        Text(stringResource(R.string.cart_view, Cart.count, money(Cart.total)))
+                    }
+                }
+
+                pending?.let { dish ->
+                    AlertDialog(
+                        onDismissRequest = { pending = null },
+                        title = { Text(stringResource(R.string.replace_cart_title)) },
+                        text = { Text(stringResource(R.string.replace_cart_msg, Cart.restaurantName)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                Cart.add(restaurant, dish)
+                                pending = null
+                            }) { Text(stringResource(R.string.replace_cart)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { pending = null }) { Text(stringResource(R.string.cancel)) }
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DishRow(dish: MenuItem, quantity: Int, enabled: Boolean, onAdd: () -> Unit, onRemove: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(dish.name, fontWeight = FontWeight.Medium)
+            dish.description?.takeIf { it.isNotBlank() }?.let {
+                Text(it, fontSize = 13.sp, color = Color(0xFF6B6A66))
+            }
+            Text(money(dish.price), fontWeight = FontWeight.Bold)
+        }
+        if (quantity == 0) {
+            QtyButton("+", filled = true, enabled = enabled, onClick = onAdd)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                QtyButton("−", filled = false, onClick = onRemove)
+                Text("$quantity", modifier = Modifier.padding(horizontal = 12.dp), fontWeight = FontWeight.Bold)
+                QtyButton("+", filled = true, enabled = enabled, onClick = onAdd)
+            }
+        }
+    }
+}
