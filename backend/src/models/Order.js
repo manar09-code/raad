@@ -21,6 +21,9 @@ const orderSchema = new mongoose.Schema(
     depositAmount: { type: Number, required: true },
     balanceAmount: { type: Number, required: true },
     balanceMethod: { type: String, enum: ['cash', 'online'], default: 'cash' },
+    // Token given by the payment service for the second charge at delivery.
+    // It is not a card number, and it is hidden unless asked for with select('+cardToken').
+    cardToken: { type: String, select: false },
     status: {
       type: String,
       enum: ['awaiting_payment', 'pending', 'accepted', 'ready', 'picked_up', 'delivered', 'rejected', 'cancelled'],

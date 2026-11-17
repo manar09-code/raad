@@ -8,10 +8,15 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Tiny file database: payments by reference, plus the idempotency keys already used
+// Tiny file database: payments by reference, idempotency keys already used, and card tokens
 const DB_FILE = path.join(__dirname, 'payments.json');
 function load() {
-  try { return JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { return { payments: {}, keys: {} }; }
+  let db;
+  try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { db = {}; }
+  db.payments = db.payments || {};
+  db.keys = db.keys || {};
+  db.tokens = db.tokens || {};
+  return db;
 }
 function save(db) {
   fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
@@ -52,10 +57,13 @@ function decline(res, reason) {
 
 app.get('/health', (req, res) => res.json({ status: 'ok', service: 'payment' }));
 
-// POST /charge  { amount, card: { number, expMonth, expYear, cvc }, idempotencyKey }
+// POST /charge  { amount, card: { number, expMonth, expYear, cvc } | cardToken, idempotencyKey, saveToken }
+// With saveToken, the answer contains a cardToken that can be charged later without the card number.
 app.post('/charge', (req, res) => {
-  const { amount, card, idempotencyKey } = req.body;
-  if (!amount || amount <= 0 || !card) return res.status(400).json({ message: 'amount and card are required' });
+  const { amount, card, cardToken, idempotencyKey, saveToken } = req.body;
+  if (!amount || amount <= 0 || (!card && !cardToken)) {
+    return res.status(400).json({ message: 'amount and a card or a cardToken are required' });
+  }
 
   const db = load();
   // Same key already charged: return the first result, never charge twice
@@ -63,26 +71,41 @@ app.post('/charge', (req, res) => {
     return res.json(db.payments[db.keys[idempotencyKey]]);
   }
 
-  const number = String(card.number || '').replace(/\s/g, '');
-  if (!/^\d{12,19}$/.test(number) || !luhnValid(number)) return decline(res, 'invalid_card');
-  if (!/^\d{3,4}$/.test(String(card.cvc || ''))) return decline(res, 'invalid_cvc');
-  if (isExpired(Number(card.expMonth), Number(card.expYear))) return decline(res, 'expired_card');
-  // Test card that always fails, to demonstrate a refused payment
-  if (number === '4000000000000002') return decline(res, 'insufficient_funds');
+  let info; // card type and last 4 digits, from the card or from the token
+  if (cardToken) {
+    info = db.tokens[cardToken];
+    if (!info) return decline(res, 'invalid_token');
+    // Test card whose later charge is always refused, to demonstrate a failed balance at delivery
+    if (info.failLater) return decline(res, 'insufficient_funds');
+  } else {
+    const number = String(card.number || '').replace(/\s/g, '');
+    if (!/^\d{12,19}$/.test(number) || !luhnValid(number)) return decline(res, 'invalid_card');
+    if (!/^\d{3,4}$/.test(String(card.cvc || ''))) return decline(res, 'invalid_cvc');
+    if (isExpired(Number(card.expMonth), Number(card.expYear))) return decline(res, 'expired_card');
+    // Test card that always fails, to demonstrate a refused payment
+    if (number === '4000000000000002') return decline(res, 'insufficient_funds');
+    info = { cardType: cardType(number), last4: number.slice(-4), failLater: number === '4000000000000341' };
+  }
 
   const ref = 'pay_' + crypto.randomBytes(8).toString('hex');
   const payment = {
     ref,
     amount,
     status: 'succeeded',
-    cardType: cardType(number),
-    last4: number.slice(-4), // the full number is never stored
+    cardType: info.cardType,
+    last4: info.last4, // the full number is never stored
     createdAt: new Date().toISOString(),
   };
   db.payments[ref] = payment;
   if (idempotencyKey) db.keys[idempotencyKey] = ref;
+
+  let newToken;
+  if (!cardToken && saveToken) {
+    newToken = 'tok_' + crypto.randomBytes(10).toString('hex');
+    db.tokens[newToken] = info;
+  }
   save(db);
-  res.status(201).json(payment);
+  res.status(201).json({ ...payment, cardToken: newToken });
 });
 
 // POST /refund  { ref }

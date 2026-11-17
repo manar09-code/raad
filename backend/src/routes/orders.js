@@ -13,6 +13,13 @@ router.use(auth);
 // Amounts are in dinars with 3 decimals (millimes)
 const round3 = (n) => Math.round(n * 1000) / 1000;
 
+// The gateway token never leaves the API
+function publicOrder(order) {
+  const data = order.toObject();
+  delete data.cardToken;
+  return data;
+}
+
 // Calls the payment microservice. The card is forwarded and never saved or logged here.
 async function callPayment(path, body) {
   try {
@@ -27,12 +34,14 @@ async function callPayment(path, body) {
   }
 }
 
-// Charges the 50% deposit. On success the order becomes "pending" and the restaurant can see it (RG02)
+// Charges the 50% deposit. On success the order becomes "pending" and the restaurant can see it (RG02).
+// When the balance is paid online, the gateway also returns a token so the second half can be charged at delivery.
 async function chargeDeposit(order, card) {
   const { ok, data } = await callPayment('/charge', {
     amount: order.depositAmount,
     card,
     idempotencyKey: `order-${order._id}-deposit`,
+    saveToken: order.balanceMethod === 'online',
   });
   await Payment.create({
     orderId: order._id,
@@ -43,6 +52,7 @@ async function chargeDeposit(order, card) {
     providerRef: ok ? data.ref : undefined,
   });
   if (ok) {
+    if (data.cardToken) order.cardToken = data.cardToken;
     order.status = 'pending';
     await order.save();
   }
@@ -58,6 +68,8 @@ async function refundDeposit(order) {
   payment.status = 'refunded';
   await payment.save();
 }
+
+// ---------------------------------------------------------------- client
 
 // POST /api/orders (client places an order and pays the deposit)
 router.post('/', allowRoles('client'), wrap(async (req, res) => {
@@ -102,13 +114,15 @@ router.post('/', allowRoles('client'), wrap(async (req, res) => {
   if (!result.ok) {
     return res.status(402).json({ message: 'Payment failed', reason: result.reason, orderId: order._id });
   }
-  res.status(201).json(order);
+  res.status(201).json(publicOrder(order));
 }));
 
 // GET /api/orders/mine (client order history)
 router.get('/mine', allowRoles('client'), wrap(async (req, res) => {
   res.json(await Order.find({ clientId: req.user._id }).sort({ createdAt: -1 }).populate('restaurantId', 'name phone'));
 }));
+
+// ---------------------------------------------------------------- restaurant
 
 // GET /api/orders/restaurant (orders of the logged-in restaurant, paid deposits only)
 router.get('/restaurant', allowRoles('restaurant'), wrap(async (req, res) => {
@@ -118,6 +132,26 @@ router.get('/restaurant', allowRoles('restaurant'), wrap(async (req, res) => {
   if (req.query.status) filter.status = req.query.status;
   res.json(await Order.find(filter).sort({ createdAt: -1 }).populate('clientId', 'name phone'));
 }));
+
+// ---------------------------------------------------------------- driver (these routes must stay before /:id)
+
+// GET /api/orders/available (ready orders that no driver has taken yet, RG05)
+router.get('/available', allowRoles('driver'), wrap(async (req, res) => {
+  res.json(await Order.find({ status: 'ready', driverId: null }).sort({ updatedAt: 1 }).populate('restaurantId', 'name phone city'));
+}));
+
+// GET /api/orders/deliveries (the driver's own deliveries, with restaurant and client contacts)
+router.get('/deliveries', allowRoles('driver'), wrap(async (req, res) => {
+  res.json(
+    await Order.find({ driverId: req.user._id })
+      .sort({ updatedAt: -1 })
+      .limit(50)
+      .populate('restaurantId', 'name phone city')
+      .populate('clientId', 'name phone')
+  );
+}));
+
+// ---------------------------------------------------------------- client again
 
 // GET /api/orders/:id (client follows one of their orders)
 router.get('/:id', allowRoles('client'), wrap(async (req, res) => {
@@ -130,7 +164,7 @@ router.get('/:id', allowRoles('client'), wrap(async (req, res) => {
 
 // POST /api/orders/:id/pay (client retries the deposit after a failed payment)
 router.post('/:id/pay', allowRoles('client'), wrap(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id) || !req.body.card) {
+  if (!mongoose.isValidObjectId(req.params.id) || !req.body || !req.body.card) {
     return res.status(400).json({ message: 'Valid id and card are required' });
   }
   const order = await Order.findOne({ _id: req.params.id, clientId: req.user._id });
@@ -138,7 +172,7 @@ router.post('/:id/pay', allowRoles('client'), wrap(async (req, res) => {
   if (order.status !== 'awaiting_payment') return res.status(400).json({ message: `Order is ${order.status}` });
   const result = await chargeDeposit(order, req.body.card);
   if (!result.ok) return res.status(402).json({ message: 'Payment failed', reason: result.reason });
-  res.json(order);
+  res.json(publicOrder(order));
 }));
 
 // PATCH /api/orders/:id/cancel (client cancels before the restaurant accepts, RG03)
@@ -152,6 +186,8 @@ router.patch('/:id/cancel', allowRoles('client'), wrap(async (req, res) => {
   await order.save();
   res.json(order);
 }));
+
+// ---------------------------------------------------------------- restaurant again
 
 // Finds an order only if it belongs to the logged-in restaurant (RG08)
 async function findRestaurantOrder(req) {
@@ -190,6 +226,77 @@ router.patch('/:id/ready', allowRoles('restaurant'), wrap(async (req, res) => {
   order.status = 'ready';
   await order.save();
   res.json(order);
+}));
+
+// ---------------------------------------------------------------- driver again
+
+// PATCH /api/orders/:id/take (the driver accepts the delivery; only one driver can win, RG05 and RG06)
+router.patch('/:id/take', allowRoles('driver'), wrap(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid id' });
+  const order = await Order.findOneAndUpdate(
+    { _id: req.params.id, status: 'ready', driverId: null },
+    { driverId: req.user._id },
+    { new: true }
+  );
+  if (!order) return res.status(409).json({ message: 'This order is no longer available' });
+  res.json(order);
+}));
+
+// Finds a delivery only if it is assigned to the logged-in driver (RG06)
+function findMyDelivery(req) {
+  if (!mongoose.isValidObjectId(req.params.id)) return null;
+  return Order.findOne({ _id: req.params.id, driverId: req.user._id }).select('+cardToken');
+}
+
+// PATCH /api/orders/:id/pickup (the driver has the food)
+router.patch('/:id/pickup', allowRoles('driver'), wrap(async (req, res) => {
+  const order = await findMyDelivery(req);
+  if (!order) return res.status(404).json({ message: 'Delivery not found' });
+  if (order.status !== 'ready') return res.status(400).json({ message: `Order is ${order.status}` });
+  order.status = 'picked_up';
+  await order.save();
+  res.json(publicOrder(order));
+}));
+
+// PATCH /api/orders/:id/deliver (the driver hands the order over and the balance is settled)
+// Cash: the driver confirms the money was collected. Online: the saved card token is charged.
+// If the online charge fails, the driver can send { "collectCash": true } to take the balance in cash instead.
+router.patch('/:id/deliver', allowRoles('driver'), wrap(async (req, res) => {
+  const order = await findMyDelivery(req);
+  if (!order) return res.status(404).json({ message: 'Delivery not found' });
+  if (order.status !== 'picked_up') return res.status(400).json({ message: `Order is ${order.status}` });
+
+  const collectCash = order.balanceMethod === 'cash' || (req.body && req.body.collectCash === true);
+  if (collectCash) {
+    await Payment.create({
+      orderId: order._id,
+      type: 'balance',
+      method: 'cash',
+      amount: order.balanceAmount,
+      status: 'succeeded',
+    });
+  } else {
+    const { ok, data } = await callPayment('/charge', {
+      amount: order.balanceAmount,
+      cardToken: order.cardToken,
+      idempotencyKey: `order-${order._id}-balance`,
+    });
+    await Payment.create({
+      orderId: order._id,
+      type: 'balance',
+      method: 'card',
+      amount: order.balanceAmount,
+      status: ok ? 'succeeded' : 'failed',
+      providerRef: ok ? data.ref : undefined,
+    });
+    if (!ok) {
+      return res.status(402).json({ message: 'Online payment of the balance failed', reason: data.reason });
+    }
+  }
+
+  order.status = 'delivered';
+  await order.save();
+  res.json(publicOrder(order));
 }));
 
 module.exports = router;
