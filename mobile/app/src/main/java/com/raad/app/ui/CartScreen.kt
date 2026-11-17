@@ -26,7 +26,7 @@ import com.raad.app.data.Cart
 
 // The cart: quantities, total, and the 50 % deposit rule
 @Composable
-fun CartScreen(onBack: () -> Unit) {
+fun CartScreen(onBack: () -> Unit, onCheckout: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
         Text(
@@ -67,8 +67,7 @@ fun CartScreen(onBack: () -> Unit) {
             AmountRow(stringResource(R.string.balance_later), money(Cart.balance))
         }
         Spacer(Modifier.height(12.dp))
-        // The checkout and card payment are added in the next step
-        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onCheckout, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.checkout))
         }
         Spacer(Modifier.height(16.dp))

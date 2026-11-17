@@ -5,6 +5,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 
@@ -21,6 +22,18 @@ interface ApiService {
 
     @GET("api/restaurants/{id}")
     suspend fun restaurant(@Path("id") id: String): RestaurantDetail
+
+    @POST("api/orders")
+    suspend fun createOrder(@Body body: CreateOrderRequest): Order
+
+    @POST("api/orders/{id}/pay")
+    suspend fun payOrder(@Path("id") id: String, @Body body: PayRequest): Order
+
+    @GET("api/orders/{id}")
+    suspend fun order(@Path("id") id: String): OrderDetail
+
+    @PATCH("api/orders/{id}/cancel")
+    suspend fun cancelOrder(@Path("id") id: String): Order
 }
 
 object Api {

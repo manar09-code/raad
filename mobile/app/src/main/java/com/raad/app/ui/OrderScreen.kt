@@ -1,0 +1,214 @@
+package com.raad.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.raad.app.R
+import kotlinx.coroutines.delay
+
+private val STEPS = listOf("pending", "accepted", "ready", "picked_up", "delivered")
+
+@Composable
+private fun statusLabel(status: String): String = stringResource(
+    when (status) {
+        "accepted" -> R.string.status_accepted
+        "ready" -> R.string.status_ready
+        "picked_up" -> R.string.status_picked_up
+        "delivered" -> R.string.status_delivered
+        "rejected" -> R.string.status_rejected
+        "cancelled" -> R.string.status_cancelled
+        else -> R.string.status_pending
+    }
+)
+
+@Composable
+private fun paymentTypeLabel(type: String): String =
+    stringResource(if (type == "balance") R.string.pay_type_balance else R.string.pay_type_deposit)
+
+@Composable
+private fun paymentStatusLabel(status: String): String = stringResource(
+    when (status) {
+        "succeeded" -> R.string.pay_status_succeeded
+        "refunded" -> R.string.pay_status_refunded
+        "failed" -> R.string.pay_status_failed
+        else -> R.string.pay_status_pending
+    }
+)
+
+// Follows one order: the status steps refresh by themselves every 5 seconds
+@Composable
+fun OrderScreen(
+    orderId: String,
+    onBackToRestaurants: () -> Unit,
+    onLogout: () -> Unit,
+    vm: OrderViewModel = viewModel()
+) {
+    val state by vm.state.collectAsState()
+    val cancelFailed by vm.cancelFailed.collectAsState()
+    var confirmCancel by remember { mutableStateOf(false) }
+
+    LaunchedEffect(orderId) {
+        while (true) {
+            vm.load(orderId)
+            delay(5000)
+        }
+    }
+    LaunchedEffect(state.unauthorized) { if (state.unauthorized) onLogout() }
+
+    val detail = state.data
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        TextButton(onClick = onBackToRestaurants) { Text(stringResource(R.string.back_to_restaurants)) }
+
+        if (detail == null) {
+            if (state.error) {
+                Text(stringResource(R.string.error_network))
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = { vm.load(orderId) }) { Text(stringResource(R.string.retry)) }
+            } else {
+                CenteredLoading()
+            }
+            return@Column
+        }
+
+        val order = detail.order
+        Text(
+            stringResource(R.string.order_title, order.id.takeLast(6)),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(12.dp))
+
+        if (order.status == "rejected" || order.status == "cancelled") {
+            Text(
+                statusLabel(order.status),
+                color = MaterialTheme.colorScheme.error,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(stringResource(R.string.refund_note))
+        } else {
+            val current = STEPS.indexOf(order.status)
+            STEPS.forEachIndexed { index, step ->
+                Row(
+                    modifier = Modifier.padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Spacer(
+                        Modifier
+                            .size(16.dp)
+                            .background(
+                                if (index <= current) MaterialTheme.colorScheme.primary else Color(0xFFD9D4C7),
+                                CircleShape
+                            )
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        statusLabel(step),
+                        fontWeight = if (index == current) FontWeight.Bold else FontWeight.Normal,
+                        color = if (index <= current) MaterialTheme.colorScheme.onBackground else Color(0xFF8A887F)
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Text(stringResource(R.string.order_items), fontWeight = FontWeight.Bold)
+        order.items.orEmpty().forEach { line ->
+            InfoRow("${line.quantity} × ${line.name}", money(line.price * line.quantity))
+        }
+
+        Spacer(Modifier.height(12.dp))
+        InfoRow(stringResource(R.string.total), money(order.total), bold = true)
+        InfoRow(stringResource(R.string.pay_type_deposit), money(order.depositAmount))
+        InfoRow(
+            stringResource(R.string.pay_type_balance) + " · " +
+                stringResource(if (order.balanceMethod == "online") R.string.balance_online else R.string.balance_cash),
+            money(order.balanceAmount)
+        )
+
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.order_address), fontWeight = FontWeight.Bold)
+        Text(order.deliveryAddress)
+
+        val payments = detail.payments.orEmpty()
+        if (payments.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.order_payments), fontWeight = FontWeight.Bold)
+            payments.forEach { payment ->
+                InfoRow(
+                    paymentTypeLabel(payment.type) + " · " + paymentStatusLabel(payment.status),
+                    money(payment.amount)
+                )
+            }
+        }
+
+        if (order.status == "pending") {
+            Spacer(Modifier.height(20.dp))
+            OutlinedButton(onClick = { confirmCancel = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.cancel_order), color = MaterialTheme.colorScheme.error)
+            }
+        }
+        if (cancelFailed) {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.cancel_failed), color = MaterialTheme.colorScheme.error)
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+
+    if (confirmCancel) {
+        AlertDialog(
+            onDismissRequest = { confirmCancel = false },
+            title = { Text(stringResource(R.string.cancel_order_title)) },
+            text = { Text(stringResource(R.string.cancel_order_msg)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmCancel = false
+                    vm.cancel(orderId)
+                }) { Text(stringResource(R.string.cancel_order)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmCancel = false }) { Text(stringResource(R.string.cancel_keep)) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String, bold: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, modifier = Modifier.weight(1f), fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
+        Text(value, fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium)
+    }
+}

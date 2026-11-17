@@ -78,7 +78,7 @@ fun LoginScreen(
             enabled = !state.loading && email.isNotBlank() && password.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (state.loading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            if (state.loading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
             else Text(stringResource(R.string.login_button))
         }
         TextButton(onClick = { vm.clearError(); onGoRegister() }) {
@@ -86,3 +86,4 @@ fun LoginScreen(
         }
     }
 }
+

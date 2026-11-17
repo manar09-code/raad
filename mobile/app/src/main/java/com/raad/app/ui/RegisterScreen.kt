@@ -109,7 +109,7 @@ fun RegisterScreen(
             enabled = !state.loading && name.isNotBlank() && email.isNotBlank() && password.length >= 6,
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (state.loading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            if (state.loading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
             else Text(stringResource(R.string.register_button))
         }
         TextButton(onClick = { vm.clearError(); onGoLogin() }) {
@@ -117,3 +117,4 @@ fun RegisterScreen(
         }
     }
 }
+

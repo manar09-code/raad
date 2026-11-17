@@ -16,7 +16,7 @@ import androidx.navigation.navArgument
 import com.raad.app.data.Cart
 import com.raad.app.data.Session
 
-// Colors of the Ra’ad brand: navy, yellow and a warm background
+// Colors of the Ra’ad brand, taken from the app icon: red, yellow, white and navy text
 private val RaadColors = lightColorScheme(
     primary = Color(0xFFE70013),
     onPrimary = Color(0xFFFFFFFF),
@@ -84,10 +84,29 @@ fun RaadApp() {
                     )
                 }
                 composable("cart") {
-                    CartScreen(onBack = { nav.popBackStack() })
+                    CartScreen(
+                        onBack = { nav.popBackStack() },
+                        onCheckout = { nav.navigate("checkout") }
+                    )
+                }
+                composable("checkout") {
+                    CheckoutScreen(
+                        onBack = { nav.popBackStack() },
+                        onOrderPlaced = { id -> nav.navigate("order/$id") { popUpTo("home") } },
+                        onLogout = logout
+                    )
+                }
+                composable(
+                    route = "order/{id}",
+                    arguments = listOf(navArgument("id") { type = NavType.StringType })
+                ) { entry ->
+                    OrderScreen(
+                        orderId = entry.arguments?.getString("id").orEmpty(),
+                        onBackToRestaurants = { nav.popBackStack("home", false) },
+                        onLogout = logout
+                    )
                 }
             }
         }
     }
 }
-
