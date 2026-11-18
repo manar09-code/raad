@@ -87,5 +87,25 @@
     <string name="cancel_failed">La commande ne peut plus être annulée.</string>
     <string name="back_to_restaurants">Retour aux restaurants</string>
     <string name="err_expiry_format">Saisissez la date d’expiration au format MM/AA, par exemple 12/30.</string>
+    <string name="driver_available">Commandes disponibles</string>
+    <string name="driver_mine">Mes livraisons</string>
+    <string name="driver_none_available">Aucune commande à livrer pour le moment</string>
+    <string name="driver_none_mine">Aucune livraison pour le moment</string>
+    <string name="pickup_from">Récupérer chez</string>
+    <string name="deliver_to">Livrer à</string>
+    <string name="client_label">Client</string>
+    <string name="accept_delivery">Accepter la livraison</string>
+    <string name="picked_up_button">J’ai récupéré la commande</string>
+    <string name="delivered_button">Commande livrée</string>
+    <string name="collect_cash_hint">Encaisser %1$s en espèces à la livraison</string>
+    <string name="online_charge_hint">%1$s seront débités de la carte du client à la confirmation de la livraison</string>
+    <string name="call_restaurant">Appeler le restaurant</string>
+    <string name="call_client">Appeler le client</string>
+    <string name="order_taken">Cette commande a été prise par un autre livreur.</string>
+    <string name="action_failed">L’action a échoué. Réessayez.</string>
+    <string name="online_failed_title">Paiement en ligne refusé</string>
+    <string name="online_failed_msg">La carte du client a été refusée pour le solde. Encaisser %1$s en espèces à la place ?</string>
+    <string name="collect_cash_button">Encaisser en espèces</string>
 </resources>
+
 

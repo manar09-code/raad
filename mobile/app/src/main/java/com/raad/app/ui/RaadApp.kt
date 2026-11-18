@@ -69,7 +69,7 @@ fun RaadApp() {
                             onLogout = logout
                         )
                     } else {
-                        HomeScreen(onLogout = logout)
+                        DriverScreen(onLogout = logout)
                     }
                 }
                 composable(
@@ -110,3 +110,4 @@ fun RaadApp() {
         }
     }
 }
+

@@ -34,6 +34,22 @@ interface ApiService {
 
     @PATCH("api/orders/{id}/cancel")
     suspend fun cancelOrder(@Path("id") id: String): Order
+
+    // Driver
+    @GET("api/orders/available")
+    suspend fun availableOrders(): List<AvailableOrder>
+
+    @GET("api/orders/deliveries")
+    suspend fun deliveries(): List<Delivery>
+
+    @PATCH("api/orders/{id}/take")
+    suspend fun takeOrder(@Path("id") id: String): Order
+
+    @PATCH("api/orders/{id}/pickup")
+    suspend fun pickupOrder(@Path("id") id: String): Order
+
+    @PATCH("api/orders/{id}/deliver")
+    suspend fun deliverOrder(@Path("id") id: String, @Body body: DeliverRequest): Order
 }
 
 object Api {

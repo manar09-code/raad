@@ -87,5 +87,25 @@
     <string name="cancel_failed">The order can no longer be cancelled.</string>
     <string name="back_to_restaurants">Back to restaurants</string>
     <string name="err_expiry_format">Enter the expiry date as MM/YY, for example 12/30.</string>
+    <string name="driver_available">Available orders</string>
+    <string name="driver_mine">My deliveries</string>
+    <string name="driver_none_available">No orders to deliver right now</string>
+    <string name="driver_none_mine">No deliveries yet</string>
+    <string name="pickup_from">Pick up at</string>
+    <string name="deliver_to">Deliver to</string>
+    <string name="client_label">Client</string>
+    <string name="accept_delivery">Accept the delivery</string>
+    <string name="picked_up_button">I picked up the order</string>
+    <string name="delivered_button">Order delivered</string>
+    <string name="collect_cash_hint">Collect %1$s in cash at delivery</string>
+    <string name="online_charge_hint">%1$s will be charged to the client’s card when you confirm the delivery</string>
+    <string name="call_restaurant">Call the restaurant</string>
+    <string name="call_client">Call the client</string>
+    <string name="order_taken">This order was taken by another driver.</string>
+    <string name="action_failed">The action failed. Try again.</string>
+    <string name="online_failed_title">Online payment refused</string>
+    <string name="online_failed_msg">The client’s card was refused for the balance. Collect %1$s in cash instead?</string>
+    <string name="collect_cash_button">Collect cash</string>
 </resources>
+
 
