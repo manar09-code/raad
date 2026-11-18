@@ -106,6 +106,16 @@
     <string name="online_failed_title">Online payment refused</string>
     <string name="online_failed_msg">The client’s card was refused for the balance. Collect %1$s in cash instead?</string>
     <string name="collect_cash_button">Collect cash</string>
+    <string name="my_orders">My orders</string>
+    <string name="history_title">My orders</string>
+    <string name="history_empty">You have no orders yet</string>
+    <string name="rate_title">Rate your order</string>
+    <string name="rate_restaurant">The restaurant</string>
+    <string name="rate_driver">The delivery driver</string>
+    <string name="rate_app">The app</string>
+    <string name="rate_failed">Your rating could not be sent. Try again.</string>
+    <string name="call_driver">Call the driver</string>
 </resources>
+
 
 

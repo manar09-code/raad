@@ -156,10 +156,19 @@ router.get('/deliveries', allowRoles('driver'), wrap(async (req, res) => {
 // GET /api/orders/:id (client follows one of their orders)
 router.get('/:id', allowRoles('client'), wrap(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid id' });
-  const order = await Order.findOne({ _id: req.params.id, clientId: req.user._id });
-  if (!order) return res.status(404).json({ message: 'Order not found' });
-  const payments = await Payment.find({ orderId: order._id });
-  res.json({ order, payments });
+  const found = await Order.findOne({ _id: req.params.id, clientId: req.user._id })
+    .populate('restaurantId', 'name phone')
+    .populate('driverId', 'name phone');
+  if (!found) return res.status(404).json({ message: 'Order not found' });
+  const payments = await Payment.find({ orderId: found._id });
+
+  // The restaurant and driver contacts are sent beside the order, so the app can show call buttons
+  const order = found.toObject();
+  const restaurant = order.restaurantId && order.restaurantId.name ? { name: order.restaurantId.name, phone: order.restaurantId.phone } : null;
+  const driver = order.driverId && order.driverId.name ? { name: order.driverId.name, phone: order.driverId.phone } : null;
+  order.restaurantId = order.restaurantId && order.restaurantId._id ? order.restaurantId._id : order.restaurantId;
+  order.driverId = order.driverId && order.driverId._id ? order.driverId._id : order.driverId;
+  res.json({ order, payments, restaurant, driver });
 }));
 
 // POST /api/orders/:id/pay (client retries the deposit after a failed payment)
@@ -300,3 +309,4 @@ router.patch('/:id/deliver', allowRoles('driver'), wrap(async (req, res) => {
 }));
 
 module.exports = router;
+

@@ -1,6 +1,9 @@
 package com.raad.app.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,9 +33,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.raad.app.R
 import kotlinx.coroutines.delay
@@ -76,7 +81,12 @@ fun OrderScreen(
 ) {
     val state by vm.state.collectAsState()
     val cancelFailed by vm.cancelFailed.collectAsState()
+    val reviews by vm.reviews.collectAsState()
+    val rateFailed by vm.rateFailed.collectAsState()
     var confirmCancel by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    val detail = state.data
 
     LaunchedEffect(orderId) {
         while (true) {
@@ -85,8 +95,19 @@ fun OrderScreen(
         }
     }
     LaunchedEffect(state.unauthorized) { if (state.unauthorized) onLogout() }
+    // Load the ratings already given once the order is delivered
+    LaunchedEffect(detail?.order?.status) {
+        if (detail?.order?.status == "delivered") vm.loadReviews(orderId)
+    }
 
-    val detail = state.data
+    // Opens the phone dialer with the number filled in
+    fun dial(phone: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+        } catch (e: Exception) {
+            // no dialer app: nothing to do
+        }
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         TextButton(onClick = onBackToRestaurants) { Text(stringResource(R.string.back_to_restaurants)) }
@@ -143,6 +164,26 @@ fun OrderScreen(
             }
         }
 
+        // Call buttons while the order is active
+        val restaurantPhone = detail.restaurant?.phone
+        val driverPhone = detail.driver?.phone
+        val active = order.status in STEPS && order.status != "delivered"
+        if (active && (restaurantPhone != null || driverPhone != null)) {
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                restaurantPhone?.let { phone ->
+                    OutlinedButton(onClick = { dial(phone) }, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.call_restaurant), fontSize = 13.sp)
+                    }
+                }
+                driverPhone?.let { phone ->
+                    OutlinedButton(onClick = { dial(phone) }, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.call_driver), fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+
         Spacer(Modifier.height(20.dp))
         Text(stringResource(R.string.order_items), fontWeight = FontWeight.Bold)
         order.items.orEmpty().forEach { line ->
@@ -162,7 +203,8 @@ fun OrderScreen(
         Text(stringResource(R.string.order_address), fontWeight = FontWeight.Bold)
         Text(order.deliveryAddress)
 
-        val payments = detail.payments.orEmpty()
+        // Failed attempts stay in the admin list; the client only sees real payments
+        val payments = detail.payments.orEmpty().filter { it.status != "failed" }
         if (payments.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.order_payments), fontWeight = FontWeight.Bold)
@@ -171,6 +213,20 @@ fun OrderScreen(
                     paymentTypeLabel(payment.type) + " · " + paymentStatusLabel(payment.status),
                     money(payment.amount)
                 )
+            }
+        }
+
+        // Ratings, only once the order is delivered
+        if (order.status == "delivered") {
+            Spacer(Modifier.height(20.dp))
+            Text(stringResource(R.string.rate_title), fontWeight = FontWeight.Bold)
+            StarRow(stringResource(R.string.rate_restaurant), reviews["restaurant"]) { vm.rate(orderId, "restaurant", it) }
+            if (detail.driver != null) {
+                StarRow(stringResource(R.string.rate_driver), reviews["driver"]) { vm.rate(orderId, "driver", it) }
+            }
+            StarRow(stringResource(R.string.rate_app), reviews["app"]) { vm.rate(orderId, "app", it) }
+            if (rateFailed) {
+                Text(stringResource(R.string.rate_failed), color = MaterialTheme.colorScheme.error)
             }
         }
 
@@ -202,6 +258,24 @@ fun OrderScreen(
                 TextButton(onClick = { confirmCancel = false }) { Text(stringResource(R.string.cancel_keep)) }
             }
         )
+    }
+}
+
+// Five stars: a tap sends the rating, and a rated row is locked
+@Composable
+private fun StarRow(label: String, rating: Int?, onRate: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, modifier = Modifier.weight(1f))
+        (1..5).forEach { star ->
+            Text(
+                "★",
+                fontSize = 28.sp,
+                color = if (rating != null && star <= rating) Color(0xFFF5B921) else Color(0xFFD9D4C7),
+                modifier = Modifier
+                    .clickable(enabled = rating == null) { onRate(star) }
+                    .padding(horizontal = 2.dp)
+            )
+        }
     }
 }
 

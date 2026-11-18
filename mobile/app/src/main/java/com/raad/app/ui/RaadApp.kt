@@ -62,10 +62,11 @@ fun RaadApp() {
                     )
                 }
                 composable("home") {
-                    // Clients see the restaurants; the driver screens come later
+                    // Clients see the restaurants, drivers see their deliveries
                     if (Session.user?.role == "client") {
                         RestaurantsScreen(
                             onOpenRestaurant = { id -> nav.navigate("menu/$id") },
+                            onOpenOrders = { nav.navigate("orders") },
                             onLogout = logout
                         )
                     } else {
@@ -96,6 +97,13 @@ fun RaadApp() {
                         onLogout = logout
                     )
                 }
+                composable("orders") {
+                    HistoryScreen(
+                        onBack = { nav.popBackStack() },
+                        onOpenOrder = { id -> nav.navigate("order/$id") },
+                        onLogout = logout
+                    )
+                }
                 composable(
                     route = "order/{id}",
                     arguments = listOf(navArgument("id") { type = NavType.StringType })
@@ -110,4 +118,3 @@ fun RaadApp() {
         }
     }
 }
-

@@ -21,6 +21,8 @@ app.use('/api/admin', require('./routes/admin'));
 
 app.use('/api/orders', require('./routes/orders'));
 
+app.use('/api/reviews', require('./routes/reviews'));
+
 // Any error thrown in a route ends here
 app.use((err, req, res, next) => {
   res.status(500).json({ message: err.message });
@@ -33,6 +35,7 @@ connectDB()
     console.error('Database error:', err.message);
     process.exit(1);
   });
+
 
 
 

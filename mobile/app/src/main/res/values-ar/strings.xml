@@ -106,6 +106,16 @@
     <string name="online_failed_title">الدفع أونلاين تّرفض</string>
     <string name="online_failed_msg">كارت الحريف تّرفض للباقي. تقبض %1$s كاش بالبلاصة؟</string>
     <string name="collect_cash_button">نقبض كاش</string>
+    <string name="my_orders">الطلبات متاعي</string>
+    <string name="history_title">الطلبات متاعي</string>
+    <string name="history_empty">ما عندك حتى طلب باعد</string>
+    <string name="rate_title">قيّم الطلب متاعك</string>
+    <string name="rate_restaurant">المطعم</string>
+    <string name="rate_driver">الليفرور</string>
+    <string name="rate_app">التطبيق</string>
+    <string name="rate_failed">ما نجمناش نبعثو التقييم. عاود جرّب.</string>
+    <string name="call_driver">كلّم الليفرور</string>
 </resources>
+
 
 

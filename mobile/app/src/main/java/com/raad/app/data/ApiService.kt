@@ -29,11 +29,21 @@ interface ApiService {
     @POST("api/orders/{id}/pay")
     suspend fun payOrder(@Path("id") id: String, @Body body: PayRequest): Order
 
+    @GET("api/orders/mine")
+    suspend fun myOrders(): List<HistoryOrder>
+
     @GET("api/orders/{id}")
     suspend fun order(@Path("id") id: String): OrderDetail
 
     @PATCH("api/orders/{id}/cancel")
     suspend fun cancelOrder(@Path("id") id: String): Order
+
+    // Ratings
+    @GET("api/reviews/order/{id}")
+    suspend fun orderReviews(@Path("id") id: String): List<Review>
+
+    @POST("api/reviews")
+    suspend fun createReview(@Body body: CreateReviewRequest): Review
 
     // Driver
     @GET("api/orders/available")

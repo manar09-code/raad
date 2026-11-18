@@ -43,6 +43,7 @@ import com.raad.app.data.Restaurant
 @Composable
 fun RestaurantsScreen(
     onOpenRestaurant: (String) -> Unit,
+    onOpenOrders: () -> Unit,
     onLogout: () -> Unit,
     vm: RestaurantsViewModel = viewModel()
 ) {
@@ -58,6 +59,7 @@ fun RestaurantsScreen(
         ) {
             Text("Ra’ad", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.weight(1f))
+            TextButton(onClick = onOpenOrders) { Text(stringResource(R.string.my_orders)) }
             TextButton(onClick = onLogout) { Text(stringResource(R.string.logout)) }
         }
 

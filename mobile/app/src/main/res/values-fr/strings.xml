@@ -106,6 +106,16 @@
     <string name="online_failed_title">Paiement en ligne refusé</string>
     <string name="online_failed_msg">La carte du client a été refusée pour le solde. Encaisser %1$s en espèces à la place ?</string>
     <string name="collect_cash_button">Encaisser en espèces</string>
+    <string name="my_orders">Mes commandes</string>
+    <string name="history_title">Mes commandes</string>
+    <string name="history_empty">Vous n’avez pas encore de commande</string>
+    <string name="rate_title">Notez votre commande</string>
+    <string name="rate_restaurant">Le restaurant</string>
+    <string name="rate_driver">Le livreur</string>
+    <string name="rate_app">L’application</string>
+    <string name="rate_failed">Votre note n’a pas pu être envoyée. Réessayez.</string>
+    <string name="call_driver">Appeler le livreur</string>
 </resources>
+
 
 

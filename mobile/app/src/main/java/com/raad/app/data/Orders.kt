@@ -27,4 +27,11 @@ data class Order(
     val items: List<OrderLine>?
 )
 data class PaymentInfo(val type: String, val method: String, val amount: Double, val status: String)
-data class OrderDetail(val order: Order, val payments: List<PaymentInfo>?)
+
+// One order with its payments, and the contacts used by the call buttons
+data class OrderDetail(
+    val order: Order,
+    val payments: List<PaymentInfo>?,
+    val restaurant: Contact?,
+    val driver: Contact?
+)
