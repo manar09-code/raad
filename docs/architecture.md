@@ -119,6 +119,7 @@ erDiagram
         number depositAmount
         number balanceAmount
         string balanceMethod
+        string cardToken
         string status
         string deliveryAddress
         date createdAt
@@ -178,4 +179,8 @@ sequenceDiagram
 
 ## 5. Service de paiement
 
-Le service est un microservice séparé de l’API (port 5001). Il accepte les cartes dont le numéro passe le contrôle standard (algorithme de Luhn), détecte le type (Visa, Mastercard, American Express), vérifie la date d’expiration et le code de sécurité, et conserve uniquement les quatre derniers chiffres et une référence de paiement. Une clé d’idempotence empêche de débiter deux fois la même commande, et un endpoint de remboursement est utilisé en cas d’annulation ou de refus. La carte de test `4000 0000 0000 0002` est toujours refusée, pour démontrer un paiement échoué.
+Le service est un microservice séparé de l’API (port 5001). Il accepte les cartes dont le numéro passe le contrôle standard (algorithme de Luhn), détecte le type (Visa, Mastercard, American Express), vérifie la date d’expiration et le code de sécurité, et conserve uniquement les quatre derniers chiffres et une référence de paiement. Une clé d’idempotence empêche de débiter deux fois la même commande, et un endpoint de remboursement est utilisé en cas d’annulation ou de refus.
+
+Lorsque le client choisit de payer le solde en ligne, le service renvoie, lors du paiement du dépôt, un jeton qui représente la carte (son type et ses quatre derniers chiffres, jamais le numéro). L’API garde ce jeton, masqué, sur la commande et l’utilise pour débiter le solde à la livraison. Si ce second paiement est refusé, le livreur peut encaisser le solde en espèces.
+
+Cartes de test : `4000 0000 0000 0002` est toujours refusée, pour démontrer un paiement échoué ; `4000 0000 0000 0341` est acceptée pour le dépôt mais refusée pour le solde à la livraison, pour démontrer le repli en espèces.

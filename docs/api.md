@@ -8,13 +8,14 @@ L’API REST (Node.js, Express) écoute sur le port **5000**. Les réponses sont
 |---|---|---|---|
 | GET | `/api/health` | Public | Vérifie que l’API répond |
 
-## Authentification
+## Authentification et profil
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
 | POST | `/api/auth/register` | Public | Crée un compte client ou livreur (`name`, `email`, `password`, `phone`, `role`, `language`) |
 | POST | `/api/auth/login` | Public | Connexion de tous les rôles ; renvoie le jeton et l’utilisateur |
 | GET | `/api/auth/me` | Connecté | Renvoie l’utilisateur connecté |
+| PATCH | `/api/auth/me` | Connecté | Modifie le nom, le téléphone, l’adresse ou la langue (`ar`, `fr`, `en`) |
 
 Les comptes restaurant et administrateur ne peuvent pas être créés par inscription : ils sont créés par l’administrateur ou par le script de données de démonstration.
 
@@ -32,21 +33,61 @@ Les comptes restaurant et administrateur ne peuvent pas être créés par inscri
 
 Un restaurant ne peut modifier que ses propres plats (RG08).
 
-## Commandes
+## Favoris
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| POST | `/api/orders` | Client | Crée une commande (`restaurantId`, `items`, `deliveryAddress`, `balanceMethod`, `card`) et débite le dépôt de 50 % |
-| GET | `/api/orders/mine` | Client | Historique des commandes |
-| GET | `/api/orders/:id` | Client | Une commande avec ses paiements |
-| POST | `/api/orders/:id/pay` | Client | Réessaie le paiement du dépôt après un échec |
-| PATCH | `/api/orders/:id/cancel` | Client | Annule tant que la commande est « en attente » ; dépôt remboursé |
-| GET | `/api/orders/restaurant` | Restaurant | Commandes du restaurant (filtre optionnel `?status=`) |
-| PATCH | `/api/orders/:id/accept` | Restaurant | Accepte une commande en attente |
-| PATCH | `/api/orders/:id/reject` | Restaurant | Refuse une commande en attente ; dépôt remboursé |
-| PATCH | `/api/orders/:id/ready` | Restaurant | Marque une commande acceptée comme prête |
+| GET | `/api/favorites` | Client | Liste des identifiants des restaurants favoris |
+| PUT | `/api/favorites/:id` | Client | Ajoute un restaurant aux favoris |
+| DELETE | `/api/favorites/:id` | Client | Retire un restaurant des favoris |
 
-Les prix sont toujours relus dans la base de données : le total envoyé par l’application n’est jamais utilisé.
+## Commandes
+
+### Client
+
+| Méthode | Route | Description |
+|---|---|---|
+| POST | `/api/orders` | Crée une commande (`restaurantId`, `items`, `deliveryAddress`, `balanceMethod`, `card`) et débite le dépôt de 50 % |
+| GET | `/api/orders/mine` | Historique des commandes |
+| GET | `/api/orders/:id` | Une commande avec ses paiements et les contacts du restaurant et du livreur |
+| POST | `/api/orders/:id/pay` | Réessaie le paiement du dépôt après un échec |
+| PATCH | `/api/orders/:id/cancel` | Annule tant que la commande est « en attente » ; dépôt remboursé |
+
+### Restaurant
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/orders/restaurant` | Commandes du restaurant (filtre optionnel `?status=`) |
+| PATCH | `/api/orders/:id/accept` | Accepte une commande en attente |
+| PATCH | `/api/orders/:id/reject` | Refuse une commande en attente ; dépôt remboursé |
+| PATCH | `/api/orders/:id/ready` | Marque une commande acceptée comme prête |
+
+### Livreur
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/orders/available` | Commandes prêtes qu’aucun livreur n’a prises (RG05) |
+| GET | `/api/orders/deliveries` | Ses livraisons, avec les contacts du restaurant et du client |
+| PATCH | `/api/orders/:id/take` | Accepte une livraison ; un seul livreur peut la prendre (erreur 409 sinon) |
+| PATCH | `/api/orders/:id/pickup` | La commande est récupérée au restaurant |
+| PATCH | `/api/orders/:id/deliver` | La commande est livrée et le solde est réglé (voir ci-dessous) |
+
+À la livraison :
+
+- solde **en espèces** : le livreur confirme l’encaissement et un paiement `balance` en espèces est enregistré ;
+- solde **en ligne** : l’API débite la carte du client avec le jeton du service de paiement ;
+- si ce débit est refusé (erreur 402), le livreur peut renvoyer la requête avec `{ "collectCash": true }` pour encaisser le solde en espèces.
+
+Seul le livreur assigné peut modifier une livraison (RG06). Les prix sont toujours relus dans la base de données : le total envoyé par l’application n’est jamais utilisé.
+
+## Avis
+
+| Méthode | Route | Accès | Description |
+|---|---|---|---|
+| POST | `/api/reviews` | Client | Note de 1 à 5 sur le restaurant, le livreur ou l’application (`orderId`, `targetType`, `rating`, `comment`) |
+| GET | `/api/reviews/order/:orderId` | Client | Les notes déjà données pour une commande |
+
+Seule une commande livrée peut être notée (RG07), et chaque cible une seule fois par commande (erreur 409 sinon).
 
 ## Administration
 
@@ -67,13 +108,7 @@ Microservice séparé (port **5001**), appelé uniquement par l’API.
 | Méthode | Route | Description |
 |---|---|---|
 | GET | `/health` | Vérifie que le service répond |
-| POST | `/charge` | Débite une carte (`amount`, `card`, `idempotencyKey`) ; renvoie une référence de paiement ou un refus (`invalid_card`, `invalid_cvc`, `expired_card`, `insufficient_funds`) |
+| POST | `/charge` | Débite une carte (`amount`, `card` ou `cardToken`, `idempotencyKey`, `saveToken`) ; renvoie une référence de paiement, et un `cardToken` si `saveToken` est demandé, ou un refus (`invalid_card`, `invalid_cvc`, `expired_card`, `insufficient_funds`, `invalid_token`) |
 | POST | `/refund` | Rembourse un paiement à partir de sa référence |
 
-Seuls les quatre derniers chiffres de la carte et une référence sont conservés. Une même clé d’idempotence ne débite jamais deux fois.
-
-## Routes prévues
-
-- Livreur : commandes prêtes, accepter une livraison, mettre à jour le statut, encaisser les espèces.
-- Paiement du solde en ligne à la livraison.
-- Avis sur le restaurant, le livreur et l’application.
+Seuls le type de carte, les quatre derniers chiffres et une référence sont conservés : jamais le numéro complet. Une même clé d’idempotence ne débite jamais deux fois. Le jeton représente la carte pour un second débit (le solde à la livraison) ; l’API le garde masqué sur la commande.

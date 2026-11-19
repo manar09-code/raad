@@ -105,3 +105,18 @@ Une user story est terminée lorsque :
 - les textes sont disponibles dans les trois langues ;
 - le code est poussé sur GitHub ;
 - le comportement a été testé manuellement avec les comptes de démonstration.
+
+## Avancement
+
+Toutes les user stories sont terminées et testées de bout en bout (application, API et base de données).
+
+| Epic | Stories | Points terminés |
+|---|---|---|
+| E1 – Authentification et profil | US01 à US03 | 10 sur 10 |
+| E2 – Catalogue | US04 à US07 | 10 sur 10 |
+| E3 – Commande et paiement | US08 à US15 | 28 sur 28 |
+| E4 – Livraison | US16 à US20 | 13 sur 13 |
+| E5 – Gestion du restaurant | US21 à US25 | 14 sur 14 |
+| E6 – Administration | US26 à US29 | 13 sur 13 |
+| E7 – Socle technique et transversal | US30 à US34 | 20 sur 20 |
+| **Total** | **34 stories** | **108 sur 108** |
