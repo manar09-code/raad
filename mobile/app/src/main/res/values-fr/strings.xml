@@ -115,7 +115,18 @@
     <string name="rate_app">L’application</string>
     <string name="rate_failed">Votre note n’a pas pu être envoyée. Réessayez.</string>
     <string name="call_driver">Appeler le livreur</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_save">Enregistrer</string>
+    <string name="profile_saved">Profil enregistré</string>
+    <string name="language_title">Langue</string>
+    <string name="language_system">Langue du téléphone</string>
+    <string name="language_fr">Français</string>
+    <string name="language_en">English</string>
+    <string name="language_ar">العربية</string>
+    <string name="favorites_chip">♥ Favoris</string>
+    <string name="favorites_empty">Aucun restaurant favori pour le moment. Touchez le cœur sur un restaurant.</string>
 </resources>
+
 
 
 

@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.raad.app.data.AppSettings
 import com.raad.app.data.Cart
 import com.raad.app.data.Session
 
@@ -33,86 +34,96 @@ private val RaadColors = lightColorScheme(
 
 @Composable
 fun RaadApp() {
-    MaterialTheme(colorScheme = RaadColors) {
-        Surface(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-            color = MaterialTheme.colorScheme.background
-        ) {
-            val nav = rememberNavController()
-            val start = if (Session.user != null) "home" else "login"
+    // The language chosen in the profile applies to every screen at once
+    LocalizedContent(AppSettings.language) {
+        MaterialTheme(colorScheme = RaadColors) {
+            Surface(
+                modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                val nav = rememberNavController()
+                val start = if (Session.user != null) "home" else "login"
 
-            // Clears the session and the cart, then goes back to the login screen
-            val logout: () -> Unit = {
-                Session.clear()
-                Cart.clear()
-                nav.navigate("login") { popUpTo("home") { inclusive = true } }
-            }
+                // Clears the session and the cart, then goes back to the login screen
+                val logout: () -> Unit = {
+                    Session.clear()
+                    Cart.clear()
+                    nav.navigate("login") { popUpTo("home") { inclusive = true } }
+                }
 
-            NavHost(navController = nav, startDestination = start) {
-                composable("login") {
-                    LoginScreen(
-                        onLoggedIn = { nav.navigate("home") { popUpTo("login") { inclusive = true } } },
-                        onGoRegister = { nav.navigate("register") }
-                    )
-                }
-                composable("register") {
-                    RegisterScreen(
-                        onRegistered = { nav.navigate("home") { popUpTo("login") { inclusive = true } } },
-                        onGoLogin = { nav.popBackStack() }
-                    )
-                }
-                composable("home") {
-                    // Clients see the restaurants, drivers see their deliveries
-                    if (Session.user?.role == "client") {
-                        RestaurantsScreen(
-                            onOpenRestaurant = { id -> nav.navigate("menu/$id") },
-                            onOpenOrders = { nav.navigate("orders") },
+                NavHost(navController = nav, startDestination = start) {
+                    composable("login") {
+                        LoginScreen(
+                            onLoggedIn = { nav.navigate("home") { popUpTo("login") { inclusive = true } } },
+                            onGoRegister = { nav.navigate("register") }
+                        )
+                    }
+                    composable("register") {
+                        RegisterScreen(
+                            onRegistered = { nav.navigate("home") { popUpTo("login") { inclusive = true } } },
+                            onGoLogin = { nav.popBackStack() }
+                        )
+                    }
+                    composable("home") {
+                        // Clients see the restaurants, drivers see their deliveries
+                        if (Session.user?.role == "client") {
+                            RestaurantsScreen(
+                                onOpenRestaurant = { id -> nav.navigate("menu/$id") },
+                                onOpenOrders = { nav.navigate("orders") },
+                                onOpenProfile = { nav.navigate("profile") },
+                                onLogout = logout
+                            )
+                        } else {
+                            DriverScreen(
+                                onOpenProfile = { nav.navigate("profile") },
+                                onLogout = logout
+                            )
+                        }
+                    }
+                    composable("profile") {
+                        ProfileScreen(onBack = { nav.popBackStack() }, onLogout = logout)
+                    }
+                    composable(
+                        route = "menu/{id}",
+                        arguments = listOf(navArgument("id") { type = NavType.StringType })
+                    ) { entry ->
+                        MenuScreen(
+                            restaurantId = entry.arguments?.getString("id").orEmpty(),
+                            onBack = { nav.popBackStack() },
+                            onOpenCart = { nav.navigate("cart") },
                             onLogout = logout
                         )
-                    } else {
-                        DriverScreen(onLogout = logout)
                     }
-                }
-                composable(
-                    route = "menu/{id}",
-                    arguments = listOf(navArgument("id") { type = NavType.StringType })
-                ) { entry ->
-                    MenuScreen(
-                        restaurantId = entry.arguments?.getString("id").orEmpty(),
-                        onBack = { nav.popBackStack() },
-                        onOpenCart = { nav.navigate("cart") },
-                        onLogout = logout
-                    )
-                }
-                composable("cart") {
-                    CartScreen(
-                        onBack = { nav.popBackStack() },
-                        onCheckout = { nav.navigate("checkout") }
-                    )
-                }
-                composable("checkout") {
-                    CheckoutScreen(
-                        onBack = { nav.popBackStack() },
-                        onOrderPlaced = { id -> nav.navigate("order/$id") { popUpTo("home") } },
-                        onLogout = logout
-                    )
-                }
-                composable("orders") {
-                    HistoryScreen(
-                        onBack = { nav.popBackStack() },
-                        onOpenOrder = { id -> nav.navigate("order/$id") },
-                        onLogout = logout
-                    )
-                }
-                composable(
-                    route = "order/{id}",
-                    arguments = listOf(navArgument("id") { type = NavType.StringType })
-                ) { entry ->
-                    OrderScreen(
-                        orderId = entry.arguments?.getString("id").orEmpty(),
-                        onBackToRestaurants = { nav.popBackStack("home", false) },
-                        onLogout = logout
-                    )
+                    composable("cart") {
+                        CartScreen(
+                            onBack = { nav.popBackStack() },
+                            onCheckout = { nav.navigate("checkout") }
+                        )
+                    }
+                    composable("checkout") {
+                        CheckoutScreen(
+                            onBack = { nav.popBackStack() },
+                            onOrderPlaced = { id -> nav.navigate("order/$id") { popUpTo("home") } },
+                            onLogout = logout
+                        )
+                    }
+                    composable("orders") {
+                        HistoryScreen(
+                            onBack = { nav.popBackStack() },
+                            onOpenOrder = { id -> nav.navigate("order/$id") },
+                            onLogout = logout
+                        )
+                    }
+                    composable(
+                        route = "order/{id}",
+                        arguments = listOf(navArgument("id") { type = NavType.StringType })
+                    ) { entry ->
+                        OrderScreen(
+                            orderId = entry.arguments?.getString("id").orEmpty(),
+                            onBackToRestaurants = { nav.popBackStack("home", false) },
+                            onLogout = logout
+                        )
+                    }
                 }
             }
         }

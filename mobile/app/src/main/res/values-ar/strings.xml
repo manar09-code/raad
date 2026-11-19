@@ -115,7 +115,18 @@
     <string name="rate_app">التطبيق</string>
     <string name="rate_failed">ما نجمناش نبعثو التقييم. عاود جرّب.</string>
     <string name="call_driver">كلّم الليفرور</string>
+    <string name="profile_title">البروفيل</string>
+    <string name="profile_save">سجّل</string>
+    <string name="profile_saved">تسجّل البروفيل</string>
+    <string name="language_title">اللغة</string>
+    <string name="language_system">لغة التليفون</string>
+    <string name="language_fr">Français</string>
+    <string name="language_en">English</string>
+    <string name="language_ar">العربية</string>
+    <string name="favorites_chip">♥ المفضلة</string>
+    <string name="favorites_empty">ما عندك حتى مطعم مفضّل. اضغط على القلب في مطعم.</string>
 </resources>
+
 
 
 

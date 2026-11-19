@@ -20,7 +20,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -39,16 +38,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.raad.app.R
 import com.raad.app.data.Restaurant
 
-// Home screen of a client: the list of restaurants, with a cuisine filter
+// Home screen of a client: the restaurants, with cuisine filters and a favorites filter
 @Composable
 fun RestaurantsScreen(
     onOpenRestaurant: (String) -> Unit,
     onOpenOrders: () -> Unit,
+    onOpenProfile: () -> Unit,
     onLogout: () -> Unit,
     vm: RestaurantsViewModel = viewModel()
 ) {
     val state by vm.state.collectAsState()
+    val favorites by vm.favorites.collectAsState()
     var cuisine by remember { mutableStateOf<String?>(null) }
+    var onlyFavorites by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.unauthorized) { if (state.unauthorized) onLogout() }
 
@@ -59,8 +61,7 @@ fun RestaurantsScreen(
         ) {
             Text("Ra’ad", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onOpenOrders) { Text(stringResource(R.string.my_orders)) }
-            TextButton(onClick = onLogout) { Text(stringResource(R.string.logout)) }
+            AppMenu(onOpenOrders = onOpenOrders, onOpenProfile = onOpenProfile, onLogout = onLogout)
         }
 
         when {
@@ -77,20 +78,35 @@ fun RestaurantsScreen(
             else -> {
                 val all = state.data.orEmpty()
                 val cuisines = all.mapNotNull { it.cuisine }.distinct().sorted()
-                val shown = if (cuisine == null) all else all.filter { it.cuisine == cuisine }
+                val shown = all.filter {
+                    (cuisine == null || it.cuisine == cuisine) && (!onlyFavorites || it.id in favorites)
+                }
 
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     FilterChip(
-                        selected = cuisine == null,
-                        onClick = { cuisine = null },
+                        selected = cuisine == null && !onlyFavorites,
+                        onClick = { cuisine = null; onlyFavorites = false },
                         label = { Text(stringResource(R.string.filter_all)) }
                     )
+                    FilterChip(
+                        selected = onlyFavorites,
+                        onClick = { onlyFavorites = !onlyFavorites; cuisine = null },
+                        label = { Text(stringResource(R.string.favorites_chip)) }
+                    )
                     cuisines.forEach { c ->
-                        FilterChip(selected = cuisine == c, onClick = { cuisine = c }, label = { Text(c) })
+                        FilterChip(
+                            selected = cuisine == c,
+                            onClick = { cuisine = c; onlyFavorites = false },
+                            label = { Text(c) }
+                        )
                     }
+                }
+
+                if (shown.isEmpty() && onlyFavorites) {
+                    Text(stringResource(R.string.favorites_empty), modifier = Modifier.padding(16.dp))
                 }
 
                 LazyColumn(
@@ -98,7 +114,12 @@ fun RestaurantsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(shown, key = { it.id }) { restaurant ->
-                        RestaurantCard(restaurant) { onOpenRestaurant(restaurant.id) }
+                        RestaurantCard(
+                            restaurant = restaurant,
+                            favorite = restaurant.id in favorites,
+                            onToggleFavorite = { vm.toggleFavorite(restaurant.id) },
+                            onClick = { onOpenRestaurant(restaurant.id) }
+                        )
                     }
                 }
             }
@@ -107,7 +128,12 @@ fun RestaurantsScreen(
 }
 
 @Composable
-private fun RestaurantCard(restaurant: Restaurant, onClick: () -> Unit) {
+private fun RestaurantCard(
+    restaurant: Restaurant,
+    favorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onClick: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = Color.White)
@@ -121,6 +147,12 @@ private fun RestaurantCard(restaurant: Restaurant, onClick: () -> Unit) {
                     modifier = Modifier.weight(1f)
                 )
                 StatusBadge(restaurant.isOpen)
+                Text(
+                    if (favorite) "♥" else "♡",
+                    fontSize = 26.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable(onClick = onToggleFavorite).padding(start = 12.dp)
+                )
             }
             Spacer(Modifier.height(4.dp))
             Text(

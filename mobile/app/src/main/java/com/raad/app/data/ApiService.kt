@@ -4,9 +4,11 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 // The API routes the app can call
@@ -17,11 +19,24 @@ interface ApiService {
     @POST("api/auth/register")
     suspend fun register(@Body body: RegisterRequest): AuthResponse
 
+    @PATCH("api/auth/me")
+    suspend fun updateProfile(@Body body: UpdateProfileRequest): UserResponse
+
     @GET("api/restaurants")
     suspend fun restaurants(): List<Restaurant>
 
     @GET("api/restaurants/{id}")
     suspend fun restaurant(@Path("id") id: String): RestaurantDetail
+
+    // Favorite restaurants (lists of restaurant ids)
+    @GET("api/favorites")
+    suspend fun favorites(): List<String>
+
+    @PUT("api/favorites/{id}")
+    suspend fun addFavorite(@Path("id") id: String): List<String>
+
+    @DELETE("api/favorites/{id}")
+    suspend fun removeFavorite(@Path("id") id: String): List<String>
 
     @POST("api/orders")
     suspend fun createOrder(@Body body: CreateOrderRequest): Order

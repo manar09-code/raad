@@ -68,7 +68,7 @@ private fun contactLine(contact: Contact?): String =
 
 // Home screen of a driver: available orders and own deliveries, refreshed every 5 seconds
 @Composable
-fun DriverScreen(onLogout: () -> Unit, vm: DriverViewModel = viewModel()) {
+fun DriverScreen(onOpenProfile: () -> Unit, onLogout: () -> Unit, vm: DriverViewModel = viewModel()) {
     val state by vm.state.collectAsState()
     var tab by remember { mutableStateOf(0) }
     val context = LocalContext.current
@@ -98,7 +98,7 @@ fun DriverScreen(onLogout: () -> Unit, vm: DriverViewModel = viewModel()) {
         ) {
             Text("Ra’ad", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onLogout) { Text(stringResource(R.string.logout)) }
+            AppMenu(onOpenOrders = null, onOpenProfile = onOpenProfile, onLogout = onLogout)
         }
 
         Row(
@@ -255,3 +255,4 @@ private fun DeliveryCard(
         }
     }
 }
+

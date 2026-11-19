@@ -22,6 +22,10 @@ class RestaurantsViewModel : ViewModel() {
     private val _state = MutableStateFlow(LoadState<List<Restaurant>>())
     val state: StateFlow<LoadState<List<Restaurant>>> = _state
 
+    // Ids of the restaurants the client added to the favorites
+    private val _favorites = MutableStateFlow<Set<String>>(emptySet())
+    val favorites: StateFlow<Set<String>> = _favorites
+
     init {
         load()
     }
@@ -35,6 +39,29 @@ class RestaurantsViewModel : ViewModel() {
                 LoadState(loading = false, error = true, unauthorized = e.code() == 401)
             } catch (e: Exception) {
                 LoadState(loading = false, error = true)
+            }
+            try {
+                _favorites.value = Api.service.favorites().toSet()
+            } catch (e: Exception) {
+                // the restaurants still show without the hearts
+            }
+        }
+    }
+
+    // The heart changes at once; the server answer confirms it, and a failure puts it back
+    fun toggleFavorite(restaurantId: String) {
+        val wasFavorite = restaurantId in _favorites.value
+        _favorites.value = if (wasFavorite) _favorites.value - restaurantId else _favorites.value + restaurantId
+        viewModelScope.launch {
+            try {
+                val saved = if (wasFavorite) {
+                    Api.service.removeFavorite(restaurantId)
+                } else {
+                    Api.service.addFavorite(restaurantId)
+                }
+                _favorites.value = saved.toSet()
+            } catch (e: Exception) {
+                _favorites.value = if (wasFavorite) _favorites.value + restaurantId else _favorites.value - restaurantId
             }
         }
     }

@@ -115,7 +115,18 @@
     <string name="rate_app">The app</string>
     <string name="rate_failed">Your rating could not be sent. Try again.</string>
     <string name="call_driver">Call the driver</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_saved">Profile saved</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">Phone language</string>
+    <string name="language_fr">Français</string>
+    <string name="language_en">English</string>
+    <string name="language_ar">العربية</string>
+    <string name="favorites_chip">♥ Favorites</string>
+    <string name="favorites_empty">No favorite restaurants yet. Tap the heart on a restaurant.</string>
 </resources>
+
 
 
 

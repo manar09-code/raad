@@ -67,4 +67,26 @@ router.get('/me', auth, (req, res) => {
   res.json({ user: publicUser(req.user) });
 });
 
+// PATCH /api/auth/me (the logged-in user edits name, phone, address or language)
+router.patch('/me', auth, async (req, res) => {
+  try {
+    const { name, phone, address, language } = req.body || {};
+    if (name !== undefined) {
+      if (!String(name).trim()) return res.status(400).json({ message: 'Name cannot be empty' });
+      req.user.name = String(name).trim();
+    }
+    if (phone !== undefined) req.user.phone = String(phone).trim();
+    if (address !== undefined) req.user.address = String(address).trim();
+    if (language !== undefined) {
+      if (!['ar', 'fr', 'en'].includes(language)) return res.status(400).json({ message: 'Invalid language' });
+      req.user.language = language;
+    }
+    await req.user.save();
+    res.json({ user: publicUser(req.user) });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;
+
