@@ -31,7 +31,7 @@ class CheckoutViewModel : ViewModel() {
     // After a refused payment the order already exists: the next attempt pays it instead of creating another one
     private var unpaidOrderId: String? = null
 
-    fun submit(address: String, balanceMethod: String, card: Card, onSuccess: (String) -> Unit) {
+    fun submit(address: String, balanceMethod: String, note: String, card: Card, onSuccess: (String) -> Unit) {
         val restaurantId = Cart.restaurantId ?: return
         viewModelScope.launch {
             _state.value = CheckoutState(loading = true)
@@ -41,7 +41,9 @@ class CheckoutViewModel : ViewModel() {
                     Api.service.payOrder(existing, PayRequest(card))
                 } else {
                     val items = Cart.lines.map { CreateOrderItem(it.itemId, it.quantity) }
-                    Api.service.createOrder(CreateOrderRequest(restaurantId, items, address, balanceMethod, card))
+                    Api.service.createOrder(
+                        CreateOrderRequest(restaurantId, items, address, balanceMethod, card, note.ifBlank { null })
+                    )
                 }
                 Cart.clear()
                 _state.value = CheckoutState()

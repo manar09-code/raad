@@ -19,6 +19,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,8 +38,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.raad.app.R
 import com.raad.app.data.Restaurant
+import com.raad.app.data.Session
 
-// Home screen of a client: the restaurants, with cuisine filters and a favorites filter
+// Home screen of a client: greeting, search, filters and the restaurants
 @Composable
 fun RestaurantsScreen(
     onOpenRestaurant: (String) -> Unit,
@@ -51,6 +53,7 @@ fun RestaurantsScreen(
     val favorites by vm.favorites.collectAsState()
     var cuisine by remember { mutableStateOf<String?>(null) }
     var onlyFavorites by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
 
     LaunchedEffect(state.unauthorized) { if (state.unauthorized) onLogout() }
 
@@ -78,9 +81,27 @@ fun RestaurantsScreen(
             else -> {
                 val all = state.data.orEmpty()
                 val cuisines = all.mapNotNull { it.cuisine }.distinct().sorted()
-                val shown = all.filter {
-                    (cuisine == null || it.cuisine == cuisine) && (!onlyFavorites || it.id in favorites)
+                val text = query.trim()
+                val shown = all.filter { r ->
+                    (cuisine == null || r.cuisine == cuisine) &&
+                        (!onlyFavorites || r.id in favorites) &&
+                        (text.isEmpty() || listOfNotNull(r.name, r.cuisine, r.city).any { it.contains(text, ignoreCase = true) })
                 }
+
+                val firstName = Session.user?.name.orEmpty().substringBefore(' ')
+                Text(
+                    stringResource(R.string.hello_user, firstName),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                )
 
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -105,8 +126,11 @@ fun RestaurantsScreen(
                     }
                 }
 
-                if (shown.isEmpty() && onlyFavorites) {
-                    Text(stringResource(R.string.favorites_empty), modifier = Modifier.padding(16.dp))
+                if (shown.isEmpty()) {
+                    Text(
+                        stringResource(if (onlyFavorites) R.string.favorites_empty else R.string.no_results),
+                        modifier = Modifier.padding(16.dp)
+                    )
                 }
 
                 LazyColumn(

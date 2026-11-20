@@ -65,7 +65,7 @@ private fun checkoutErrorText(error: CheckoutError): String = stringResource(
     }
 )
 
-// Checkout: address, how to pay the balance, and the card for the 50 % deposit
+// Checkout: address, note, how to pay the balance, and the card for the 50 % deposit
 @Composable
 fun CheckoutScreen(
     onBack: () -> Unit,
@@ -75,6 +75,7 @@ fun CheckoutScreen(
 ) {
     val state by vm.state.collectAsState()
     var address by remember { mutableStateOf(Session.user?.address.orEmpty()) }
+    var note by remember { mutableStateOf("") }
     var balanceMethod by remember { mutableStateOf("cash") }
     var number by remember { mutableStateOf("") }
     var expiry by remember { mutableStateOf("") }
@@ -103,6 +104,14 @@ fun CheckoutScreen(
             value = address,
             onValueChange = { address = it },
             label = { Text(stringResource(R.string.delivery_address)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it.take(200) },
+            label = { Text(stringResource(R.string.note_label)) },
+            maxLines = 3,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -181,7 +190,7 @@ fun CheckoutScreen(
                     else -> {
                         formError = null
                         val card = PaymentCard(digits, month, 2000 + year, cvc)
-                        vm.submit(address.trim(), balanceMethod, card, onOrderPlaced)
+                        vm.submit(address.trim(), balanceMethod, note.trim(), card, onOrderPlaced)
                     }
                 }
             },

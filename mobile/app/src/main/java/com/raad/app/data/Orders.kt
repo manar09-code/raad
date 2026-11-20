@@ -10,7 +10,8 @@ data class CreateOrderRequest(
     val items: List<CreateOrderItem>,
     val deliveryAddress: String,
     val balanceMethod: String,
-    val card: Card
+    val card: Card,
+    val note: String?
 )
 data class PayRequest(val card: Card)
 
@@ -24,6 +25,7 @@ data class Order(
     val balanceAmount: Double,
     val balanceMethod: String,
     val deliveryAddress: String,
+    val note: String?,
     val items: List<OrderLine>?
 )
 data class PaymentInfo(val type: String, val method: String, val amount: Double, val status: String)

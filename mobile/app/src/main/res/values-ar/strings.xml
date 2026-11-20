@@ -125,7 +125,15 @@
     <string name="language_ar">العربية</string>
     <string name="favorites_chip">♥ المفضلة</string>
     <string name="favorites_empty">ما عندك حتى مطعم مفضّل. اضغط على القلب في مطعم.</string>
+    <string name="show_password">اظهر</string>
+    <string name="hide_password">خبّي</string>
+    <string name="hello_user">مرحبا، %1$s</string>
+    <string name="search_hint">لوّج على مطعم</string>
+    <string name="no_results">ما فما حتى مطعم يطابق البحث</string>
+    <string name="note_label">ملاحظة للمطعم (اختيارية)</string>
+    <string name="order_note">ملاحظة</string>
 </resources>
+
 
 
 

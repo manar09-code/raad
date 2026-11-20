@@ -125,7 +125,15 @@
     <string name="language_ar">العربية</string>
     <string name="favorites_chip">♥ Favorites</string>
     <string name="favorites_empty">No favorite restaurants yet. Tap the heart on a restaurant.</string>
+    <string name="show_password">Show</string>
+    <string name="hide_password">Hide</string>
+    <string name="hello_user">Hello, %1$s</string>
+    <string name="search_hint">Search a restaurant</string>
+    <string name="no_results">No restaurant matches your search</string>
+    <string name="note_label">Note for the restaurant (optional)</string>
+    <string name="order_note">Note</string>
 </resources>
+
 
 
 

@@ -194,6 +194,7 @@ private fun AvailableCard(order: AvailableOrder, busy: Boolean, onAccept: () -> 
             Text(contactLine(order.restaurantId), fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.deliver_to), color = GRAY, fontSize = 12.sp)
             Text(order.deliveryAddress)
+            order.note?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.order_note) + ": " + it, color = GRAY) }
             Text(itemsSummary(order.items), color = GRAY)
             BalanceHint(order.balanceMethod, order.balanceAmount)
             Spacer(Modifier.height(8.dp))
@@ -227,6 +228,7 @@ private fun DeliveryCard(
             Text(delivery.clientId?.name.orEmpty(), fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.deliver_to), color = GRAY, fontSize = 12.sp)
             Text(delivery.deliveryAddress)
+            delivery.note?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.order_note) + ": " + it, color = GRAY) }
             Text(itemsSummary(delivery.items), color = GRAY)
             if (!finished) BalanceHint(delivery.balanceMethod, delivery.balanceAmount)
 
@@ -255,4 +257,5 @@ private fun DeliveryCard(
         }
     }
 }
+
 

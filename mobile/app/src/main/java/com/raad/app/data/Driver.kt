@@ -13,6 +13,7 @@ data class AvailableOrder(
     val balanceAmount: Double,
     val balanceMethod: String,
     val deliveryAddress: String,
+    val note: String?,
     val items: List<OrderLine>?,
     val restaurantId: Contact?
 )
@@ -25,6 +26,7 @@ data class Delivery(
     val balanceAmount: Double,
     val balanceMethod: String,
     val deliveryAddress: String,
+    val note: String?,
     val items: List<OrderLine>?,
     val restaurantId: Contact?,
     val clientId: Contact?

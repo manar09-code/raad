@@ -2,12 +2,15 @@ package com.raad.app.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -32,11 +35,20 @@ private val RaadColors = lightColorScheme(
     error = Color(0xFFB3261E)
 )
 
+// Rounder corners for cards, text fields and dialogs
+private val RaadShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp)
+)
+
 @Composable
 fun RaadApp() {
     // The language chosen in the profile applies to every screen at once
     LocalizedContent(AppSettings.language) {
-        MaterialTheme(colorScheme = RaadColors) {
+        MaterialTheme(colorScheme = RaadColors, shapes = RaadShapes) {
             Surface(
                 modifier = Modifier.fillMaxSize().safeDrawingPadding(),
                 color = MaterialTheme.colorScheme.background

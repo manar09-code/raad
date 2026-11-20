@@ -30,8 +30,10 @@ const orderSchema = new mongoose.Schema(
       default: 'awaiting_payment',
     },
     deliveryAddress: { type: String, required: true, trim: true },
+    note: { type: String, trim: true, maxlength: 200 },
   },
   { timestamps: true }
 );
 
 module.exports = mongoose.model('Order', orderSchema);
+

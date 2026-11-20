@@ -125,7 +125,15 @@
     <string name="language_ar">العربية</string>
     <string name="favorites_chip">♥ Favoris</string>
     <string name="favorites_empty">Aucun restaurant favori pour le moment. Touchez le cœur sur un restaurant.</string>
+    <string name="show_password">Afficher</string>
+    <string name="hide_password">Masquer</string>
+    <string name="hello_user">Bonjour, %1$s</string>
+    <string name="search_hint">Rechercher un restaurant</string>
+    <string name="no_results">Aucun restaurant ne correspond à votre recherche</string>
+    <string name="note_label">Note pour le restaurant (facultatif)</string>
+    <string name="order_note">Note</string>
 </resources>
+
 
 
 

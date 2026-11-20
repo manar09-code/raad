@@ -73,7 +73,7 @@ async function refundDeposit(order) {
 
 // POST /api/orders (client places an order and pays the deposit)
 router.post('/', allowRoles('client'), wrap(async (req, res) => {
-  const { restaurantId, items, deliveryAddress, balanceMethod, card } = req.body;
+  const { restaurantId, items, deliveryAddress, balanceMethod, card, note } = req.body;
   if (!mongoose.isValidObjectId(restaurantId) || !Array.isArray(items) || items.length === 0 || !deliveryAddress || !card) {
     return res.status(400).json({ message: 'restaurantId, items, deliveryAddress and card are required' });
   }
@@ -108,6 +108,7 @@ router.post('/', allowRoles('client'), wrap(async (req, res) => {
     balanceAmount,
     balanceMethod: balanceMethod === 'online' ? 'online' : 'cash',
     deliveryAddress,
+    note: typeof note === 'string' ? note.trim().slice(0, 200) : undefined,
   });
 
   const result = await chargeDeposit(order, card);
@@ -309,4 +310,5 @@ router.patch('/:id/deliver', allowRoles('driver'), wrap(async (req, res) => {
 }));
 
 module.exports = router;
+
 

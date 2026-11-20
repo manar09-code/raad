@@ -202,6 +202,11 @@ fun OrderScreen(
         Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.order_address), fontWeight = FontWeight.Bold)
         Text(order.deliveryAddress)
+        order.note?.takeIf { it.isNotBlank() }?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.order_note), fontWeight = FontWeight.Bold)
+            Text(it)
+        }
 
         // Failed attempts stay in the admin list; the client only sees real payments
         val payments = detail.payments.orEmpty().filter { it.status != "failed" }
@@ -286,3 +291,4 @@ private fun InfoRow(label: String, value: String, bold: Boolean = false) {
         Text(value, fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium)
     }
 }
+

@@ -11,7 +11,7 @@ addTranslations({
     'status.pending': 'En attente', 'status.accepted': 'Acceptée', 'status.ready': 'Prête',
     'status.picked_up': 'En livraison', 'status.delivered': 'Livrée', 'status.rejected': 'Refusée',
     'status.cancelled': 'Annulée', 'status.awaiting_payment': 'À payer',
-    'order.client': 'Client', 'order.address': 'Adresse', 'order.total': 'Total',
+    'order.client': 'Client', 'order.address': 'Adresse', 'order.note': 'Note', 'order.total': 'Total',
     'order.deposit': 'Acompte payé', 'order.balance': 'Reste à payer',
     'order.cash': 'espèces', 'order.online': 'en ligne',
     'btn.accept': 'Accepter', 'btn.reject': 'Refuser', 'btn.ready': 'Marquer prête',
@@ -34,7 +34,7 @@ addTranslations({
     'status.pending': 'Pending', 'status.accepted': 'Accepted', 'status.ready': 'Ready',
     'status.picked_up': 'On the way', 'status.delivered': 'Delivered', 'status.rejected': 'Rejected',
     'status.cancelled': 'Cancelled', 'status.awaiting_payment': 'Awaiting payment',
-    'order.client': 'Client', 'order.address': 'Address', 'order.total': 'Total',
+    'order.client': 'Client', 'order.address': 'Address', 'order.note': 'Note', 'order.total': 'Total',
     'order.deposit': 'Deposit paid', 'order.balance': 'Balance due',
     'order.cash': 'cash', 'order.online': 'online',
     'btn.accept': 'Accept', 'btn.reject': 'Reject', 'btn.ready': 'Mark as ready',
@@ -57,7 +57,7 @@ addTranslations({
     'status.pending': 'في الانتظار', 'status.accepted': 'مقبول', 'status.ready': 'حاضر',
     'status.picked_up': 'في الطريق', 'status.delivered': 'تسلّم', 'status.rejected': 'مرفوض',
     'status.cancelled': 'ملغي', 'status.awaiting_payment': 'في انتظار الدفع',
-    'order.client': 'الحريف', 'order.address': 'العنوان', 'order.total': 'المجموع',
+    'order.client': 'الحريف', 'order.address': 'العنوان', 'order.note': 'ملاحظة', 'order.total': 'المجموع',
     'order.deposit': 'العربون المخلّص', 'order.balance': 'الباقي',
     'order.cash': 'كاش', 'order.online': 'أونلاين',
     'btn.accept': 'اقبل', 'btn.reject': 'ارفض', 'btn.ready': 'الطلب حاضر',
@@ -126,6 +126,7 @@ function orderCard(o) {
     <div class="order-meta">${esc(new Date(o.createdAt).toLocaleString(locale()))}</div>
     <div class="order-meta">${esc(t('order.client'))}: ${esc(client.name)} · ${esc(client.phone)}</div>
     <div class="order-meta">${esc(t('order.address'))}: ${esc(o.deliveryAddress)}</div>
+    ${o.note ? '<div class="order-meta"><strong>' + esc(t('order.note')) + ':</strong> ' + esc(o.note) + '</div>' : ''}
     <ul class="order-items">${items}</ul>
     <div class="money">
       <div><span>${esc(t('order.total'))}</span><strong>${money(o.total)}</strong></div>
@@ -282,3 +283,4 @@ applyLang();
 loadRestaurant().catch((err) => alert(err.message));
 loadOrders();
 setInterval(loadOrders, 10000); // refresh the orders every 10 seconds
+
