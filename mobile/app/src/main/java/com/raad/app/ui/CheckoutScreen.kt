@@ -93,7 +93,7 @@ fun CheckoutScreen(
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
-        Text(Cart.restaurantName, color = Color(0xFF6B6A66))
+        Text(Cart.restaurantName, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
         SummaryRow(stringResource(R.string.total), money(Cart.total))
         SummaryRow(stringResource(R.string.deposit_now), money(Cart.deposit), bold = true)
@@ -126,7 +126,7 @@ fun CheckoutScreen(
             Text(stringResource(R.string.balance_online))
         }
         if (balanceMethod == "online") {
-            Text(stringResource(R.string.balance_online_note), fontSize = 13.sp, color = Color(0xFF6B6A66))
+            Text(stringResource(R.string.balance_online_note), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Spacer(Modifier.height(16.dp))
@@ -161,7 +161,7 @@ fun CheckoutScreen(
             )
         }
         Spacer(Modifier.height(4.dp))
-        Text(stringResource(R.string.card_test_hint), fontSize = 12.sp, color = Color(0xFF6B6A66))
+        Text(stringResource(R.string.card_test_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         formError?.let {
             Spacer(Modifier.height(12.dp))

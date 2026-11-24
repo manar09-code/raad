@@ -126,7 +126,7 @@ fun HistoryScreen(
                         items(orders, key = { it.id }) { order ->
                             Card(
                                 modifier = Modifier.fillMaxWidth().clickable { onOpenOrder(order.id) },
-                                colors = CardDefaults.cardColors(containerColor = Color.White)
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
                             ) {
                                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -137,7 +137,7 @@ fun HistoryScreen(
                                         )
                                         Text(money(order.total), fontWeight = FontWeight.Bold)
                                     }
-                                    Text(formatDate(order.createdAt), color = Color(0xFF6B6A66))
+                                    Text(formatDate(order.createdAt), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(
                                         stringResource(statusRes(order.status)),
                                         color = if (order.status == "rejected" || order.status == "cancelled") {

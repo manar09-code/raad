@@ -1,58 +1,77 @@
 package com.raad.app.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+// Light colors: white cards on a light gray background, red buttons, yellow highlights
+private val LightColors = lightColorScheme(
+    primary = RaadRed,
     onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    secondary = RaadYellow,
+    onSecondary = LightText,
+    secondaryContainer = LightYellowContainer,
+    onSecondaryContainer = LightText,
+    background = LightBackground,
+    onBackground = LightText,
+    surface = LightSurface,
+    onSurface = LightText,
+    surfaceVariant = LightBackground,
+    onSurfaceVariant = LightTextMuted,
+    surfaceContainerLowest = LightSurface,   // cards
+    surfaceContainerLow = LightSurface,
+    surfaceContainer = LightSurface,
+    surfaceContainerHigh = LightBackground,
+    surfaceContainerHighest = LightBackground,
+    outline = LightOutline,
+    outlineVariant = LightOutline,
+    error = Color(0xFFB3261E)
 )
 
+// Dark colors: the same brand red and yellow on a near-black background
+private val DarkColors = darkColorScheme(
+    primary = RaadRed,
+    onPrimary = Color.White,
+    secondary = RaadYellow,
+    onSecondary = Color(0xFF111114),
+    secondaryContainer = DarkYellowContainer,
+    onSecondaryContainer = Color(0xFFFFE9A8),
+    background = DarkBackground,
+    onBackground = DarkText,
+    surface = DarkSurface,
+    onSurface = DarkText,
+    surfaceVariant = DarkSurface,
+    onSurfaceVariant = DarkTextMuted,
+    surfaceContainerLowest = DarkSurface,   // cards
+    surfaceContainerLow = DarkSurface,
+    surfaceContainer = DarkSurface,
+    surfaceContainerHigh = DarkOutline,
+    surfaceContainerHighest = DarkOutline,
+    outline = DarkOutline,
+    outlineVariant = DarkOutline,
+    error = Color(0xFFFF6B63)
+)
+
+// Rounded corners for cards, text fields and dialogs
+private val RaadShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp)
+)
+
+// The theme of the whole app. darkTheme decides between the light and the dark colors.
 @Composable
-fun RaadTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun RaadTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
+        colorScheme = if (darkTheme) DarkColors else LightColors,
+        shapes = RaadShapes,
         content = content
     )
 }

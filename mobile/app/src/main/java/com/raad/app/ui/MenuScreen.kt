@@ -100,7 +100,7 @@ fun MenuScreen(
                         }
                         Text(
                             listOfNotNull(restaurant.cuisine, restaurant.city).joinToString(" · "),
-                            color = Color(0xFF6B6A66)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (!restaurant.isOpen) {
                             Spacer(Modifier.height(8.dp))
@@ -178,7 +178,7 @@ private fun DishRow(dish: MenuItem, quantity: Int, enabled: Boolean, onAdd: () -
         Column(Modifier.weight(1f).padding(end = 8.dp)) {
             Text(dish.name, fontWeight = FontWeight.Medium)
             dish.description?.takeIf { it.isNotBlank() }?.let {
-                Text(it, fontSize = 13.sp, color = Color(0xFF6B6A66), maxLines = 2)
+                Text(it, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
             }
             Text(money(dish.price), fontWeight = FontWeight.Bold)
         }

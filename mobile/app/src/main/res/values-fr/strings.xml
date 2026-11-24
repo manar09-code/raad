@@ -132,6 +132,14 @@
     <string name="no_results">Aucun restaurant ne correspond à votre recherche</string>
     <string name="note_label">Note pour le restaurant (facultatif)</string>
     <string name="order_note">Note</string>
+
+    <!-- Bottom navigation bar and appearance (dark mode) -->
+    <string name="tab_home">Accueil</string>
+    <string name="tab_deliveries">Livraisons</string>
+    <string name="theme_title">Apparence</string>
+    <string name="theme_system">Réglage du téléphone</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
 </resources>
 
 

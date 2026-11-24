@@ -41,7 +41,7 @@ fun CartScreen(onBack: () -> Unit, onCheckout: () -> Unit) {
             return@Column
         }
 
-        Text(Cart.restaurantName, color = Color(0xFF6B6A66))
+        Text(Cart.restaurantName, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
 
         LazyColumn(Modifier.weight(1f)) {
@@ -52,7 +52,7 @@ fun CartScreen(onBack: () -> Unit, onCheckout: () -> Unit) {
                 ) {
                     Column(Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(line.name, fontWeight = FontWeight.Medium)
-                        Text(money(line.price), color = Color(0xFF6B6A66))
+                        Text(money(line.price), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     QtyButton("−", filled = false, onClick = { Cart.remove(line.itemId) })
                     Text("${line.quantity}", modifier = Modifier.padding(horizontal = 10.dp), fontWeight = FontWeight.Bold)

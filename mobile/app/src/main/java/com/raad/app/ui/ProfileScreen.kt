@@ -95,7 +95,7 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit, vm: ProfileViewModel
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
-        Text(user?.email.orEmpty(), color = Color(0xFF6B6A66))
+        Text(user?.email.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
 
         OutlinedTextField(
@@ -128,6 +128,13 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit, vm: ProfileViewModel
         LanguageOption("fr", stringResource(R.string.language_fr))
         LanguageOption("en", stringResource(R.string.language_en))
         LanguageOption("ar", stringResource(R.string.language_ar))
+
+        // Appearance: follow the phone, always light, or always dark (applies at once)
+        Spacer(Modifier.height(20.dp))
+        Text(stringResource(R.string.theme_title), fontWeight = FontWeight.Bold)
+        ThemeOption("", stringResource(R.string.theme_system))
+        ThemeOption("light", stringResource(R.string.theme_light))
+        ThemeOption("dark", stringResource(R.string.theme_dark))
 
         if (state.saved) {
             Spacer(Modifier.height(12.dp))
@@ -162,6 +169,19 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit, vm: ProfileViewModel
     }
 }
 
+// One radio line of the appearance choice ("" = follow the phone, "light" or "dark")
+@Composable
+private fun ThemeOption(value: String, label: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable { AppSettings.chooseTheme(value) },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = AppSettings.theme == value, onClick = { AppSettings.chooseTheme(value) })
+        Text(label)
+    }
+}
+
+// One radio line of the language choice
 @Composable
 private fun LanguageOption(code: String, label: String) {
     Row(

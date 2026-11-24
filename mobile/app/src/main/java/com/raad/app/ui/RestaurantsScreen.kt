@@ -162,7 +162,7 @@ private fun RestaurantCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
     ) {
         Column {
             RemoteImage(
@@ -189,7 +189,7 @@ private fun RestaurantCard(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     listOfNotNull(restaurant.cuisine, restaurant.city).joinToString(" · "),
-                    color = Color(0xFF6B6A66)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

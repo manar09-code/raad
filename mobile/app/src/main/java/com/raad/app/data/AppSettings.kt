@@ -14,14 +14,24 @@ object AppSettings {
     var language: String by mutableStateOf("")
         private set
 
+    // "" means follow the phone; otherwise "light" or "dark".
+    // It is a Compose state, so the whole app redraws as soon as it changes.
+    var theme: String by mutableStateOf("")
+        private set
+
     fun init(context: Context) {
         appContext = context.applicationContext
         language = prefs.getString("language", "") ?: ""
+        theme = prefs.getString("theme", "") ?: ""
     }
 
     fun chooseLanguage(code: String) {
         language = code
         prefs.edit().putString("language", code).apply()
     }
-}
 
+    fun chooseTheme(value: String) {
+        theme = value
+        prefs.edit().putString("theme", value).apply()
+    }
+}

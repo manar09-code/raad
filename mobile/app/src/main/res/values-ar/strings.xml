@@ -132,6 +132,14 @@
     <string name="no_results">ما فما حتى مطعم يطابق البحث</string>
     <string name="note_label">ملاحظة للمطعم (اختيارية)</string>
     <string name="order_note">ملاحظة</string>
+
+    <!-- Bottom navigation bar and appearance (dark mode) -->
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_deliveries">التوصيلات</string>
+    <string name="theme_title">المظهر</string>
+    <string name="theme_system">حسب التليفون</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
 </resources>
 
 

@@ -45,7 +45,6 @@ import com.raad.app.data.Delivery
 import com.raad.app.data.OrderLine
 import kotlinx.coroutines.delay
 
-private val GRAY = Color(0xFF6B6A66)
 
 private fun messageRes(message: DriverMessage): Int = when (message) {
     DriverMessage.TAKEN -> R.string.order_taken
@@ -188,14 +187,14 @@ private fun BalanceHint(method: String, amount: Double) {
 
 @Composable
 private fun AvailableCard(order: AvailableOrder, busy: Boolean, onAccept: () -> Unit) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.pickup_from), color = GRAY, fontSize = 12.sp)
+            Text(stringResource(R.string.pickup_from), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Text(contactLine(order.restaurantId), fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.deliver_to), color = GRAY, fontSize = 12.sp)
+            Text(stringResource(R.string.deliver_to), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Text(order.deliveryAddress)
-            order.note?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.order_note) + ": " + it, color = GRAY) }
-            Text(itemsSummary(order.items), color = GRAY)
+            order.note?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.order_note) + ": " + it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Text(itemsSummary(order.items), color = MaterialTheme.colorScheme.onSurfaceVariant)
             BalanceHint(order.balanceMethod, order.balanceAmount)
             Spacer(Modifier.height(8.dp))
             Button(onClick = onAccept, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
@@ -215,21 +214,21 @@ private fun DeliveryCard(
     onCallClient: () -> Unit
 ) {
     val finished = delivery.status == "delivered"
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 stringResource(statusRes(delivery.status)),
                 color = if (finished) Color(0xFF1E8E5A) else MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
-            Text(stringResource(R.string.pickup_from), color = GRAY, fontSize = 12.sp)
+            Text(stringResource(R.string.pickup_from), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Text(contactLine(delivery.restaurantId), fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.client_label), color = GRAY, fontSize = 12.sp)
+            Text(stringResource(R.string.client_label), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Text(delivery.clientId?.name.orEmpty(), fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.deliver_to), color = GRAY, fontSize = 12.sp)
+            Text(stringResource(R.string.deliver_to), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Text(delivery.deliveryAddress)
-            delivery.note?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.order_note) + ": " + it, color = GRAY) }
-            Text(itemsSummary(delivery.items), color = GRAY)
+            delivery.note?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.order_note) + ": " + it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Text(itemsSummary(delivery.items), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!finished) BalanceHint(delivery.balanceMethod, delivery.balanceAmount)
 
             if (delivery.status == "ready") {
