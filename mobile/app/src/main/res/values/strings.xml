@@ -140,6 +140,14 @@
     <string name="theme_system">Phone setting</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+
+    <!-- Ratings and comments -->
+    <string name="rating_new">New</string>
+    <string name="rating_summary">%1$s (%2$d)</string>
+    <string name="reviews_title">Reviews</string>
+    <string name="reviews_empty">No comments yet</string>
+    <string name="rate_comment_hint">Write a comment about the restaurant (optional)</string>
+    <string name="rate_save_comment">Save comment</string>
 </resources>
 
 

@@ -4,16 +4,35 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Restaurant = require('../models/Restaurant');
 const MenuItem = require('../models/MenuItem');
+const Review = require('../models/Review');
 const { auth, allowRoles } = require('../middleware/auth');
 const wrap = require('../middleware/wrap');
 
 const router = express.Router();
 
+// Average rating (1 decimal) and number of ratings of every rated restaurant, as a Map
+// restaurantId -> { rating, ratingCount }. A restaurant nobody rated is simply not in the Map.
+async function ratingsByRestaurant() {
+  const rows = await Review.aggregate([
+    { $match: { targetType: 'restaurant' } },
+    { $group: { _id: '$targetId', average: { $avg: '$rating' }, count: { $sum: 1 } } },
+  ]);
+  return new Map(rows.map((row) => [String(row._id), { rating: Math.round(row.average * 10) / 10, ratingCount: row.count }]));
+}
+
+// Adds the rating fields to a restaurant: rating is null when nobody rated it yet
+function withRating(restaurant, ratings) {
+  const found = ratings.get(String(restaurant._id));
+  return { ...restaurant.toObject(), rating: found ? found.rating : null, ratingCount: found ? found.ratingCount : 0 };
+}
+
 // GET /api/restaurants (optional filter: ?cuisine=Tunisienne)
 router.get('/', auth, wrap(async (req, res) => {
   const filter = {};
   if (req.query.cuisine) filter.cuisine = req.query.cuisine;
-  res.json(await Restaurant.find(filter).sort({ name: 1 }));
+  const restaurants = await Restaurant.find(filter).sort({ name: 1 });
+  const ratings = await ratingsByRestaurant();
+  res.json(restaurants.map((restaurant) => withRating(restaurant, ratings)));
 }));
 
 // GET /api/restaurants/mine (restaurant owner: own restaurant and full menu)
@@ -47,7 +66,7 @@ router.get('/:id', auth, wrap(async (req, res) => {
   if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' });
   // Clients only see the dishes marked as available
   const menu = await MenuItem.find({ restaurantId: restaurant._id, available: true }).sort({ category: 1, name: 1 });
-  res.json({ restaurant, menu });
+  res.json({ restaurant: withRating(restaurant, await ratingsByRestaurant()), menu });
 }));
 
 module.exports = router;

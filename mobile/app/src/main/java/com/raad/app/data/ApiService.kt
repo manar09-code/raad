@@ -60,6 +60,10 @@ interface ApiService {
     @POST("api/reviews")
     suspend fun createReview(@Body body: CreateReviewRequest): Review
 
+    // Average, count and latest comments of a restaurant
+    @GET("api/reviews/restaurant/{id}")
+    suspend fun restaurantReviews(@Path("id") id: String): ReviewsResponse
+
     // Driver
     @GET("api/orders/available")
     suspend fun availableOrders(): List<AvailableOrder>

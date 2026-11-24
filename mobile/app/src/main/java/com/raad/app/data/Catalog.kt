@@ -10,7 +10,10 @@ data class Restaurant(
     val city: String?,
     val phone: String?,
     val imageUrl: String?,
-    val isOpen: Boolean
+    val isOpen: Boolean,
+    // Average of the clients' ratings (null when nobody rated yet) and how many ratings there are
+    val rating: Double?,
+    val ratingCount: Int
 )
 
 data class MenuItem(

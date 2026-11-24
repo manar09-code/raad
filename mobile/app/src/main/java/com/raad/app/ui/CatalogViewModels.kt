@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.raad.app.data.Api
 import com.raad.app.data.Restaurant
 import com.raad.app.data.RestaurantDetail
+import com.raad.app.data.ReviewsResponse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -71,6 +72,10 @@ class MenuViewModel : ViewModel() {
     private val _state = MutableStateFlow(LoadState<RestaurantDetail>())
     val state: StateFlow<LoadState<RestaurantDetail>> = _state
 
+    // The ratings and comments of the restaurant (null until loaded, or if they cannot be loaded)
+    private val _reviews = MutableStateFlow<ReviewsResponse?>(null)
+    val reviews: StateFlow<ReviewsResponse?> = _reviews
+
     fun load(restaurantId: String) {
         viewModelScope.launch {
             _state.value = LoadState(loading = true)
@@ -80,6 +85,12 @@ class MenuViewModel : ViewModel() {
                 LoadState(loading = false, error = true, unauthorized = e.code() == 401)
             } catch (e: Exception) {
                 LoadState(loading = false, error = true)
+            }
+            // The menu shows even if the reviews fail to load
+            try {
+                _reviews.value = Api.service.restaurantReviews(restaurantId)
+            } catch (e: Exception) {
+                _reviews.value = null
             }
         }
     }

@@ -50,6 +50,7 @@ fun MenuScreen(
     vm: MenuViewModel = viewModel()
 ) {
     val state by vm.state.collectAsState()
+    val reviews by vm.reviews.collectAsState()
     var pending by remember { mutableStateOf<MenuItem?>(null) } // dish waiting for the "new cart?" answer
 
     LaunchedEffect(restaurantId) { vm.load(restaurantId) }
@@ -102,6 +103,8 @@ fun MenuScreen(
                             listOfNotNull(restaurant.cuisine, restaurant.city).joinToString(" · "),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        Spacer(Modifier.height(4.dp))
+                        RatingBadge(restaurant.rating, restaurant.ratingCount)
                         if (!restaurant.isOpen) {
                             Spacer(Modifier.height(8.dp))
                             Text(stringResource(R.string.closed_notice), color = Color(0xFFC0392B))
@@ -129,6 +132,33 @@ fun MenuScreen(
                                 onRemove = { Cart.remove(dish.id) }
                             )
                         }
+                    }
+                    // Comments left by other clients (only the reviews that have a comment)
+                    item {
+                        Spacer(Modifier.height(24.dp))
+                        Text(
+                            stringResource(R.string.reviews_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        val withComment = reviews?.reviews.orEmpty().filter { !it.comment.isNullOrBlank() }
+                        if (withComment.isEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(stringResource(R.string.reviews_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        withComment.forEach { review ->
+                            Spacer(Modifier.height(12.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                StarsText(review.rating)
+                                Text(
+                                    "  " + review.author.orEmpty(),
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            Text(review.comment.orEmpty())
+                        }
+                        Spacer(Modifier.height(16.dp))
                     }
                 }
 

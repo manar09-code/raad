@@ -21,6 +21,10 @@ class OrderViewModel : ViewModel() {
     private val _reviews = MutableStateFlow<Map<String, Int>>(emptyMap())
     val reviews: StateFlow<Map<String, Int>> = _reviews
 
+    // The comment already saved for the restaurant (empty when there is none), used to pre-fill the comment box
+    private val _savedComment = MutableStateFlow("")
+    val savedComment: StateFlow<String> = _savedComment
+
     private val _rateFailed = MutableStateFlow(false)
     val rateFailed: StateFlow<Boolean> = _rateFailed
 
@@ -54,21 +58,25 @@ class OrderViewModel : ViewModel() {
     fun loadReviews(orderId: String) {
         viewModelScope.launch {
             try {
-                _reviews.value = Api.service.orderReviews(orderId).associate { it.targetType to it.rating }
+                val given = Api.service.orderReviews(orderId)
+                _reviews.value = given.associate { it.targetType to it.rating }
+                _savedComment.value = given.firstOrNull { it.targetType == "restaurant" }?.comment.orEmpty()
             } catch (e: Exception) {
                 // the next refresh tries again
             }
         }
     }
 
-    fun rate(orderId: String, targetType: String, rating: Int) {
+    // Sends (or updates) a rating. The server replaces the previous stars and comment of the same target,
+    // so this can be called as many times as the client wants. The comment is optional: an empty one is not sent.
+    fun rate(orderId: String, targetType: String, rating: Int, comment: String = "") {
         viewModelScope.launch {
             try {
-                Api.service.createReview(CreateReviewRequest(orderId, targetType, rating))
+                Api.service.createReview(CreateReviewRequest(orderId, targetType, rating, comment.trim().ifEmpty { null }))
                 _rateFailed.value = false
             } catch (e: HttpException) {
-                // 409 means it was already rated: not an error for the client
-                _rateFailed.value = e.code() != 409
+                // A rating can be changed at any time, so any HTTP error here is a real failure
+                _rateFailed.value = true
             } catch (e: Exception) {
                 _rateFailed.value = true
             }

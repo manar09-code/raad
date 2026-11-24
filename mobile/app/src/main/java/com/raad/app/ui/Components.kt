@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.raad.app.R
@@ -62,4 +64,36 @@ fun QtyButton(text: String, filled: Boolean, enabled: Boolean = true, onClick: (
 @Composable
 fun CenteredLoading() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+}
+
+// Average rating of a restaurant: a yellow star, the average and the number of ratings.
+// A restaurant nobody rated yet shows "New".
+@Composable
+fun RatingBadge(rating: Double?, count: Int) {
+    if (rating == null) {
+        Text(
+            stringResource(R.string.rating_new),
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("★", fontSize = 16.sp, color = Color(0xFFF5B921))
+            Text(
+                " " + stringResource(R.string.rating_summary, String.format(Locale.US, "%.1f", rating), count),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+// The five stars of one review, the stars earned in yellow and the rest in gray
+@Composable
+fun StarsText(rating: Int) {
+    Text(
+        "★".repeat(rating) + "☆".repeat(5 - rating),
+        fontSize = 16.sp,
+        color = Color(0xFFF5B921)
+    )
 }

@@ -23,8 +23,8 @@ Les comptes restaurant et administrateur ne peuvent pas être créés par inscri
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| GET | `/api/restaurants` | Connecté | Liste des restaurants (filtre optionnel `?cuisine=`) |
-| GET | `/api/restaurants/:id` | Connecté | Un restaurant avec ses plats disponibles |
+| GET | `/api/restaurants` | Connecté | Liste des restaurants (filtre optionnel `?cuisine=`), chacun avec `rating` (moyenne, `null` si aucune note) et `ratingCount` |
+| GET | `/api/restaurants/:id` | Connecté | Un restaurant (avec `rating` et `ratingCount`) et ses plats disponibles |
 | GET | `/api/restaurants/mine` | Restaurant | Son restaurant avec tout son menu |
 | PATCH | `/api/restaurants/mine` | Restaurant | Modifie ses informations, ouvert ou fermé |
 | POST | `/api/menu` | Restaurant | Ajoute un plat |
@@ -84,10 +84,11 @@ Seul le livreur assigné peut modifier une livraison (RG06). Les prix sont toujo
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| POST | `/api/reviews` | Client | Note de 1 à 5 sur le restaurant, le livreur ou l’application (`orderId`, `targetType`, `rating`, `comment`) |
+| POST | `/api/reviews` | Client | Note de 1 à 5 sur le restaurant, le livreur ou l’application (`orderId`, `targetType`, `rating`, `comment` facultatif, 300 caractères au maximum) |
 | GET | `/api/reviews/order/:orderId` | Client | Les notes déjà données pour une commande |
+| GET | `/api/reviews/restaurant/:id` | Client | Les notes d’un restaurant : moyenne, nombre de notes et les 20 derniers avis (note, commentaire, prénom de l’auteur) |
 
-Seule une commande livrée peut être notée (RG07), et chaque cible une seule fois par commande (erreur 409 sinon).
+Seule une commande livrée peut être notée (RG07). Noter à nouveau la même cible de la même commande met à jour la note et le commentaire existants (le client peut changer d’avis autant de fois qu’il veut).
 
 ## Administration
 

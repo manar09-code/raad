@@ -187,10 +187,14 @@ private fun RestaurantCard(
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    listOfNotNull(restaurant.cuisine, restaurant.city).joinToString(" · "),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        listOfNotNull(restaurant.cuisine, restaurant.city).joinToString(" · "),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    RatingBadge(restaurant.rating, restaurant.ratingCount)
+                }
             }
         }
     }

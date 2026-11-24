@@ -21,6 +21,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -82,8 +83,10 @@ fun OrderScreen(
     val state by vm.state.collectAsState()
     val cancelFailed by vm.cancelFailed.collectAsState()
     val reviews by vm.reviews.collectAsState()
+    val savedComment by vm.savedComment.collectAsState()
     val rateFailed by vm.rateFailed.collectAsState()
     var confirmCancel by remember { mutableStateOf(false) }
+    var comment by remember { mutableStateOf("") } // optional comment sent with the restaurant rating
     val context = LocalContext.current
 
     val detail = state.data
@@ -99,6 +102,9 @@ fun OrderScreen(
     LaunchedEffect(detail?.order?.status) {
         if (detail?.order?.status == "delivered") vm.loadReviews(orderId)
     }
+
+    // Pre-fill the comment box with the comment already saved (when the ratings are loaded or changed)
+    LaunchedEffect(savedComment) { comment = savedComment }
 
     // Opens the phone dialer with the number filled in
     fun dial(phone: String) {
@@ -225,7 +231,22 @@ fun OrderScreen(
         if (order.status == "delivered") {
             Spacer(Modifier.height(20.dp))
             Text(stringResource(R.string.rate_title), fontWeight = FontWeight.Bold)
-            StarRow(stringResource(R.string.rate_restaurant), reviews["restaurant"]) { vm.rate(orderId, "restaurant", it) }
+            // The comment box is always visible: the client can write or change the comment at any time
+            OutlinedTextField(
+                value = comment,
+                onValueChange = { comment = it.take(300) },
+                placeholder = { Text(stringResource(R.string.rate_comment_hint)) },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            )
+            // Saves the comment with the stars already given (only possible once the restaurant has stars)
+            val restaurantStars = reviews["restaurant"]
+            OutlinedButton(
+                onClick = { if (restaurantStars != null) vm.rate(orderId, "restaurant", restaurantStars, comment) },
+                enabled = restaurantStars != null && comment.trim() != savedComment,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.rate_save_comment)) }
+            // Tapping a star sends the rating together with the comment typed above, and can be done again to change it
+            StarRow(stringResource(R.string.rate_restaurant), reviews["restaurant"]) { vm.rate(orderId, "restaurant", it, comment) }
             if (detail.driver != null) {
                 StarRow(stringResource(R.string.rate_driver), reviews["driver"]) { vm.rate(orderId, "driver", it) }
             }
@@ -266,7 +287,7 @@ fun OrderScreen(
     }
 }
 
-// Five stars: a tap sends the rating, and a rated row is locked
+// Five stars: a tap sends the rating, and tapping another star changes it (nothing is locked)
 @Composable
 private fun StarRow(label: String, rating: Int?, onRate: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -277,7 +298,7 @@ private fun StarRow(label: String, rating: Int?, onRate: (Int) -> Unit) {
                 fontSize = 28.sp,
                 color = if (rating != null && star <= rating) Color(0xFFF5B921) else Color(0xFFD9D4C7),
                 modifier = Modifier
-                    .clickable(enabled = rating == null) { onRate(star) }
+                    .clickable { onRate(star) }
                     .padding(horizontal = 2.dp)
             )
         }
