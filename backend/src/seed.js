@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// Demo data: run it with "npm run seed" from the backend folder.
+// It RESETS the database and creates the demo accounts (admin, driver, client),
+// 6 Tunisian restaurants with their owner accounts, and their dishes with photos.
+// All demo accounts use the password raad123.
+// ---------------------------------------------------------------------------
+// Loads backend/.env (MONGO_URI)
 require('dotenv').config();
 require('dns').setServers(['8.8.8.8', '1.1.1.1']);
 const fs = require('fs');
@@ -11,6 +18,7 @@ const Order = require('./models/Order');
 const Payment = require('./models/Payment');
 const Review = require('./models/Review');
 
+// Password of every demo account (it is hashed before being saved)
 const PASSWORD = 'raad123';
 
 // The photos live in web/images, which the API serves at /images
@@ -24,6 +32,8 @@ function findImage(folder, name) {
   return null;
 }
 
+// The restaurants to create. Each one has an owner account, a cover photo name and its menu.
+// The photo names match the files in web/images/restaurants and web/images/dishes.
 const restaurants = [
   {
     ownerName: 'Ahmed Ben Salah', email: 'dar.ennour@raad.tn', phone: '71111111',
@@ -94,25 +104,31 @@ const restaurants = [
   },
 ];
 
+// Main function: connect, reset the collections, create everything, disconnect
 async function seed() {
   await mongoose.connect(process.env.MONGO_URI);
+  // One hash is reused for all the accounts
   const hash = await bcrypt.hash(PASSWORD, 10);
 
   // Full demo reset: orders, payments and ratings are removed too, because they point to the old restaurants
+  // Delete in an order that leaves no orphan: ratings, payments and orders first
   await Review.deleteMany({});
   await Payment.deleteMany({});
   await Order.deleteMany({});
   await MenuItem.deleteMany({});
   await Restaurant.deleteMany({});
+  // Only the demo accounts are deleted, accounts created by real use are kept
   const demoEmails = ['admin@raad.tn', 'driver@raad.tn', 'client@raad.tn', ...restaurants.map((r) => r.email)];
   await User.deleteMany({ email: { $in: demoEmails } });
 
+  // The three accounts used on the phone and in the admin dashboard
   await User.create([
     { name: 'Admin Raad', email: 'admin@raad.tn', passwordHash: hash, role: 'admin', phone: '71000000' },
     { name: 'Driver Demo', email: 'driver@raad.tn', passwordHash: hash, role: 'driver', phone: '22000001' },
     { name: 'Client Demo', email: 'client@raad.tn', passwordHash: hash, role: 'client', phone: '22000002', address: 'Rue de Marseille, Tunis' },
   ]);
 
+  // For each restaurant: create the owner account, the restaurant, then all its dishes
   const missing = [];
   let found = 0;
   for (const r of restaurants) {
@@ -121,6 +137,7 @@ async function seed() {
     if (!imageUrl) missing.push('restaurants/' + r.cover);
     const restaurant = await Restaurant.create({ ownerId: owner._id, name: r.name, cuisine: r.cuisine, city: r.city, phone: r.phone, imageUrl });
 
+    // A dish without a photo file gets imageUrl null: the app shows an emoji tile instead
     const dishes = r.menu.map((m) => {
       const dishImage = findImage('dishes', m.image);
       if (dishImage) found += 1;
@@ -130,12 +147,14 @@ async function seed() {
     await MenuItem.insertMany(dishes);
   }
 
+  // Summary printed in the terminal
   console.log('Demo data created: ' + restaurants.length + ' restaurants. Password for all demo accounts: ' + PASSWORD);
   console.log('Dish photos found: ' + found);
   if (missing.length) console.log('No photo yet for (a colored tile with an emoji is shown instead): ' + missing.join(', '));
   await mongoose.disconnect();
 }
 
+// Run the seed, and show a clear message if something goes wrong
 seed().catch((err) => {
   console.error('Seed error:', err.message);
   process.exit(1);
