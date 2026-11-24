@@ -8,8 +8,10 @@ const menuItemSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 0 },
     category: { type: String, trim: true },
     available: { type: Boolean, default: true },
+    imageUrl: { type: String, trim: true },
   },
   { timestamps: true }
 );
 
 module.exports = mongoose.model('MenuItem', menuItemSchema);
+

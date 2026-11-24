@@ -9,6 +9,7 @@ data class Restaurant(
     val cuisine: String?,
     val city: String?,
     val phone: String?,
+    val imageUrl: String?,
     val isOpen: Boolean
 )
 
@@ -18,6 +19,7 @@ data class MenuItem(
     val description: String?,
     val price: Double,
     val category: String?,
+    val imageUrl: String?,
     val available: Boolean
 )
 

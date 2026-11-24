@@ -10,7 +10,7 @@ const router = express.Router();
 // All menu routes are only for restaurant accounts
 router.use(auth, allowRoles('restaurant'));
 
-const fields = ['name', 'description', 'price', 'category', 'available'];
+const fields = ['name', 'description', 'price', 'category', 'available', 'imageUrl'];
 
 // Finds the dish only if it belongs to the logged-in restaurant (rule RG08)
 async function findOwnItem(req) {
@@ -34,6 +34,7 @@ router.post('/', wrap(async (req, res) => {
     description: req.body.description,
     price,
     category: req.body.category,
+    imageUrl: req.body.imageUrl,
   });
   res.status(201).json(item);
 }));
@@ -58,3 +59,4 @@ router.delete('/:id', wrap(async (req, res) => {
 }));
 
 module.exports = router;
+

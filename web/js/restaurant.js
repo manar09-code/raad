@@ -1,6 +1,9 @@
+// Restaurant dashboard: incoming orders and menu management.
+// Everything here talks to the API through api() (defined in api.js).
 const user = requireRole('restaurant');
 document.getElementById('who').textContent = user.name;
 
+// Texts of the page in French, English and Tunisian Arabic
 addTranslations({
   fr: {
     'cur': 'DT',
@@ -18,7 +21,7 @@ addTranslations({
     'confirm.reject': 'Refuser cette commande ? L’acompte sera remboursé.',
     'menu.add': 'Ajouter un plat', 'menu.edit': 'Modifier le plat',
     'menu.name': 'Nom', 'menu.description': 'Description', 'menu.price': 'Prix (DT)',
-    'menu.category': 'Catégorie', 'menu.state': 'État',
+    'menu.category': 'Catégorie', 'menu.state': 'État', 'menu.image': 'Image (lien ou /images/...)',
     'menu.save': 'Enregistrer', 'menu.cancel': 'Annuler',
     'menu.available': 'Disponible', 'menu.unavailable': 'Indisponible',
     'menu.markOff': 'Rendre indisponible', 'menu.markOn': 'Rendre disponible',
@@ -41,7 +44,7 @@ addTranslations({
     'confirm.reject': 'Reject this order? The deposit will be refunded.',
     'menu.add': 'Add a dish', 'menu.edit': 'Edit dish',
     'menu.name': 'Name', 'menu.description': 'Description', 'menu.price': 'Price (TND)',
-    'menu.category': 'Category', 'menu.state': 'State',
+    'menu.category': 'Category', 'menu.state': 'State', 'menu.image': 'Image (link or /images/...)',
     'menu.save': 'Save', 'menu.cancel': 'Cancel',
     'menu.available': 'Available', 'menu.unavailable': 'Unavailable',
     'menu.markOff': 'Mark unavailable', 'menu.markOn': 'Mark available',
@@ -64,7 +67,7 @@ addTranslations({
     'confirm.reject': 'تحب ترفض الطلب؟ العربون باش يترجّع.',
     'menu.add': 'زيد ماكلة', 'menu.edit': 'بدّل الماكلة',
     'menu.name': 'الاسم', 'menu.description': 'الوصف', 'menu.price': 'السوم (دينار)',
-    'menu.category': 'الصنف', 'menu.state': 'الحالة',
+    'menu.category': 'الصنف', 'menu.state': 'الحالة', 'menu.image': 'صورة (رابط أو /images/...)',
     'menu.save': 'سجّل', 'menu.cancel': 'إلغاء',
     'menu.available': 'موجودة', 'menu.unavailable': 'مش موجودة',
     'menu.markOff': 'ما عادش موجودة', 'menu.markOn': 'رجّعها موجودة',
@@ -73,14 +76,16 @@ addTranslations({
   },
 });
 
+// State of the page: the restaurant, its dishes and its orders, as last received from the API
 let restaurant = null;
 let menu = [];
 let orders = [];
-let editingId = null;
+let editingId = null; // id of the dish being edited, or null when the form adds a new dish
 
+// Short name for document.getElementById
 const $ = (id) => document.getElementById(id);
 
-// Escapes text before it is placed in HTML
+// Escapes text before it is placed in HTML, so a name like <b> cannot break the page
 function esc(s) {
   return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -107,6 +112,7 @@ function renderFilter() {
   $('statusFilter').value = current;
 }
 
+// HTML of one order card, with the buttons that fit its status
 function orderCard(o) {
   const client = o.clientId || {};
   const items = (o.items || []).map((i) =>
@@ -118,6 +124,7 @@ function orderCard(o) {
   } else if (o.status === 'accepted') {
     buttons = `<button class="btn btn-primary btn-sm" data-action="ready" data-id="${o._id}">${esc(t('btn.ready'))}</button>`;
   }
+  const note = o.note ? '<div class="order-meta"><strong>' + esc(t('order.note')) + ':</strong> ' + esc(o.note) + '</div>' : '';
   return `<div class="card">
     <div class="order-head">
       <strong>#${esc(String(o._id).slice(-6))}</strong>
@@ -126,7 +133,7 @@ function orderCard(o) {
     <div class="order-meta">${esc(new Date(o.createdAt).toLocaleString(locale()))}</div>
     <div class="order-meta">${esc(t('order.client'))}: ${esc(client.name)} · ${esc(client.phone)}</div>
     <div class="order-meta">${esc(t('order.address'))}: ${esc(o.deliveryAddress)}</div>
-    ${o.note ? '<div class="order-meta"><strong>' + esc(t('order.note')) + ':</strong> ' + esc(o.note) + '</div>' : ''}
+    ${note}
     <ul class="order-items">${items}</ul>
     <div class="money">
       <div><span>${esc(t('order.total'))}</span><strong>${money(o.total)}</strong></div>
@@ -152,8 +159,13 @@ function renderMenu() {
     $('menuBody').innerHTML = '<tr><td colspan="5">' + esc(t('menu.empty')) + '</td></tr>';
     return;
   }
-  $('menuBody').innerHTML = menu.map((m) => `<tr class="${m.available ? '' : 'dim'}">
-    <td>${esc(m.name)}<div class="order-meta">${esc(m.description)}</div></td>
+  $('menuBody').innerHTML = menu.map((m) => {
+    // small photo of the dish, or a grey square when there is none
+    const photo = m.imageUrl
+      ? '<img class="thumb" src="' + esc(m.imageUrl) + '" alt="">'
+      : '<div class="thumb thumb-empty"></div>';
+    return `<tr class="${m.available ? '' : 'dim'}">
+    <td><div class="dish-cell">${photo}<div>${esc(m.name)}<div class="order-meta">${esc(m.description)}</div></div></div></td>
     <td>${esc(m.category)}</td>
     <td>${money(m.price)}</td>
     <td><span class="badge">${esc(m.available ? t('menu.available') : t('menu.unavailable'))}</span></td>
@@ -162,7 +174,8 @@ function renderMenu() {
       <button class="btn btn-ghost btn-sm" data-action="toggle-dish" data-id="${m._id}">${esc(m.available ? t('menu.markOff') : t('menu.markOn'))}</button>
       <button class="btn btn-bad btn-sm" data-action="delete-dish" data-id="${m._id}">${esc(t('menu.delete'))}</button>
     </div></td>
-  </tr>`).join('');
+  </tr>`;
+  }).join('');
 }
 
 function setFormTitle() { $('formTitle').textContent = t(editingId ? 'menu.edit' : 'menu.add'); }
@@ -175,6 +188,7 @@ function resetForm() {
   setFormTitle();
 }
 
+// Fills the form with a dish so it can be edited
 function startEdit(id) {
   const m = menu.find((x) => x._id === id);
   if (!m) return;
@@ -183,6 +197,7 @@ function startEdit(id) {
   $('dishPrice').value = m.price;
   $('dishCategory').value = m.category || '';
   $('dishDescription').value = m.description || '';
+  $('dishImage').value = m.imageUrl || '';
   $('cancelEdit').classList.remove('hidden');
   setFormTitle();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -223,6 +238,7 @@ $('toggleOpen').addEventListener('click', async () => {
   } catch (err) { alert(err.message); }
 });
 
+// Add or update a dish
 $('dishForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('formError').textContent = '';
@@ -231,6 +247,7 @@ $('dishForm').addEventListener('submit', async (e) => {
     description: $('dishDescription').value.trim(),
     price: parseFloat($('dishPrice').value),
     category: $('dishCategory').value.trim(),
+    imageUrl: $('dishImage').value.trim(),
   };
   try {
     if (editingId) await api('PATCH', '/menu/' + editingId, body);
@@ -283,4 +300,3 @@ applyLang();
 loadRestaurant().catch((err) => alert(err.message));
 loadOrders();
 setInterval(loadOrders, 10000); // refresh the orders every 10 seconds
-

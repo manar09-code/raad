@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -135,7 +136,7 @@ fun RestaurantsScreen(
 
                 LazyColumn(
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     items(shown, key = { it.id }) { restaurant ->
                         RestaurantCard(
@@ -151,6 +152,7 @@ fun RestaurantsScreen(
     }
 }
 
+// One restaurant: a cover image on top, then the name, the open/closed label and the heart
 @Composable
 private fun RestaurantCard(
     restaurant: Restaurant,
@@ -162,27 +164,34 @@ private fun RestaurantCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column {
+            RemoteImage(
+                path = restaurant.imageUrl,
+                emoji = "🍽",
+                modifier = Modifier.fillMaxWidth().aspectRatio(2f)
+            )
+            Column(Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        restaurant.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatusBadge(restaurant.isOpen)
+                    Text(
+                        if (favorite) "♥" else "♡",
+                        fontSize = 26.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable(onClick = onToggleFavorite).padding(start = 12.dp)
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    restaurant.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-                StatusBadge(restaurant.isOpen)
-                Text(
-                    if (favorite) "♥" else "♡",
-                    fontSize = 26.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable(onClick = onToggleFavorite).padding(start = 12.dp)
+                    listOfNotNull(restaurant.cuisine, restaurant.city).joinToString(" · "),
+                    color = Color(0xFF6B6A66)
                 )
             }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                listOfNotNull(restaurant.cuisine, restaurant.city).joinToString(" · "),
-                color = Color(0xFF6B6A66)
-            )
         }
     }
 }
