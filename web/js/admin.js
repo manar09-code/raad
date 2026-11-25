@@ -1,4 +1,10 @@
+// admin.js: the admin dashboard (admin.html): statistics, restaurants, users and payments.
+// Files it works with: api.js (api(), requireRole()), i18n.js (t(), applyLang()), admin.html (the elements found by id).
+// API routes used (all admin only, see backend/src/routes/admin.js): GET /admin/stats, GET /admin/restaurants,
+// POST /admin/restaurants, PATCH /admin/restaurants/:id, GET /admin/users, PATCH /admin/users/:id/active, GET /admin/payments.
+// Only a logged-in admin may stay on this page, otherwise api.js sends the visitor to the login page
 const user = requireRole('admin');
+// Show the admin's name in the top bar
 document.getElementById('who').textContent = user.name;
 
 addTranslations({
@@ -82,26 +88,35 @@ addTranslations({
   },
 });
 
+// Short name for document.getElementById
 const $ = (id) => document.getElementById(id);
+// State of the page: the data as last received from the API
 let stats = null;
 let restaurants = [];
 let users = [];
 let payments = [];
 
+// Escapes text before it is placed in HTML, so a name like <b> cannot break the page
 function esc(s) {
   return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+// Amounts have 3 decimals because the Tunisian dinar is divided in 1000 millimes
 function money(n) { return Number(n || 0).toFixed(3) + ' ' + t('cur'); }
+// Language code used to format dates
 function locale() { return LANG === 'ar' ? 'ar-TN' : LANG === 'en' ? 'en-GB' : 'fr-FR'; }
+// A table row saying 'no data', used when a list is empty
 function emptyRow(cols) { return '<tr><td colspan="' + cols + '">' + esc(t('empty')) + '</td></tr>'; }
 
 // ---------- Statistics ----------
+// HTML of one number card of the statistics tab
 function statCard(label, value) {
   return '<div class="card stat"><div class="order-meta">' + esc(label) + '</div><div class="num">' + value + '</div></div>';
 }
 
+// Draws the statistics tab from the answer of GET /admin/stats
 function renderStats() {
   if (!stats) return;
+  // Number of users per role: { client: 3, driver: 1, ... }
   const roles = stats.usersByRole || {};
   $('statCards').innerHTML = [
     statCard(t('stats.orders'), stats.totalOrders),
@@ -113,8 +128,10 @@ function renderStats() {
     statCard(t('stats.drivers'), roles.driver || 0),
   ].join('');
 
+  // One bar per order status, in the order of the order life cycle
   const statuses = ['awaiting_payment', 'pending', 'accepted', 'ready', 'picked_up', 'delivered', 'rejected', 'cancelled'];
   const counts = stats.ordersByStatus || {};
+  // The longest bar is 100% wide, the others are relative to it (at least 1 to avoid dividing by zero)
   const max = Math.max(1, ...statuses.map((s) => counts[s] || 0));
   $('statusBars').innerHTML = statuses.map((s) => {
     const n = counts[s] || 0;
@@ -123,12 +140,14 @@ function renderStats() {
       '<div class="bar-num">' + n + '</div></div>';
   }).join('');
 
+  // Table of orders and revenue per restaurant
   $('perRestaurantBody').innerHTML = stats.perRestaurant.length
     ? stats.perRestaurant.map((r) => '<tr><td>' + esc(r.name) + '</td><td>' + r.orders + '</td><td>' + esc(money(r.revenue)) + '</td></tr>').join('')
     : emptyRow(3);
 }
 
 // ---------- Restaurants ----------
+// Draws the restaurants table (the owner's name and e-mail come from the API)
 function renderRestaurants() {
   $('restBody').innerHTML = restaurants.length ? restaurants.map((r) => {
     const owner = r.ownerId || {};
@@ -140,8 +159,10 @@ function renderRestaurants() {
 }
 
 // ---------- Users ----------
+// Draws the users table, with a button to disable or enable each account
 function renderUsers() {
   $('usersBody').innerHTML = users.length ? users.map((u) => {
+    // The admin gets no button on their own row: the API also refuses it, so nobody can lock themselves out
     const self = u._id === user.id;
     const button = self ? '' :
       '<button class="btn ' + (u.isActive ? 'btn-bad' : 'btn-ok') + ' btn-sm" data-action="toggle-user" data-id="' + u._id + '">' +
@@ -153,6 +174,7 @@ function renderUsers() {
 }
 
 // ---------- Payments ----------
+// Draws the payments table: the deposit and the balance of an order are two separate rows
 function renderPayments() {
   $('paymentsBody').innerHTML = payments.length ? payments.map((p) => {
     const order = p.orderId ? '#' + String(p.orderId._id).slice(-6) : '-';
@@ -164,13 +186,16 @@ function renderPayments() {
 }
 
 // ---------- Loading ----------
+// One loader per tab: ask the API, keep the answer, redraw the tab
 async function loadStats() { stats = await api('GET', '/admin/stats'); renderStats(); }
 async function loadRestaurants() { restaurants = await api('GET', '/admin/restaurants'); renderRestaurants(); }
 async function loadUsers() { users = await api('GET', '/admin/users'); renderUsers(); }
 async function loadPayments() { payments = await api('GET', '/admin/payments'); renderPayments(); }
+// The names match the panel ids in admin.html (statsPanel, restaurantsPanel...)
 const loaders = { stats: loadStats, restaurants: loadRestaurants, users: loadUsers, payments: loadPayments };
 
 // ---------- Events ----------
+// Tabs: show the clicked panel, hide the others, and reload its data so it is fresh
 document.querySelectorAll('[data-tab]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const current = btn.dataset.tab;
@@ -180,7 +205,9 @@ document.querySelectorAll('[data-tab]').forEach((btn) => {
   });
 });
 
+// Form that creates a restaurant AND its owner account (POST /admin/restaurants). This is the only way to get a restaurant account.
 $('restForm').addEventListener('submit', async (e) => {
+  // Stop the browser from reloading the page when the form is sent
   e.preventDefault();
   const msg = $('restMsg');
   msg.textContent = '';
@@ -195,6 +222,7 @@ $('restForm').addEventListener('submit', async (e) => {
       phone: $('fPhone').value.trim(),
     });
     $('restForm').reset();
+    // Green message on success, red message on error (colors defined in style.css)
     msg.style.color = 'var(--ok)';
     msg.textContent = t('rest.created');
     await loadRestaurants();
@@ -204,15 +232,18 @@ $('restForm').addEventListener('submit', async (e) => {
   }
 });
 
+// One listener for all buttons created by the render functions (event delegation), as in restaurant.js
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-action]');
   if (!el) return;
   const id = el.dataset.id;
   try {
+    // Close or reopen a restaurant
     if (el.dataset.action === 'toggle-rest') {
       const r = restaurants.find((x) => x._id === id);
       await api('PATCH', '/admin/restaurants/' + id, { isOpen: !r.isOpen });
       await loadRestaurants();
+    // Disable or enable an account (a disabled user can no longer log in); ask for confirmation before disabling
     } else if (el.dataset.action === 'toggle-user') {
       const u = users.find((x) => x._id === id);
       if (u.isActive && !confirm(t('users.confirmDisable'))) return;
@@ -223,6 +254,7 @@ document.addEventListener('click', async (e) => {
 });
 
 // Called by applyLang() each time the language changes
+// Called by applyLang() each time the language changes: redraw everything in the new language
 function onLangChange() {
   renderStats();
   renderRestaurants();
@@ -230,5 +262,6 @@ function onLangChange() {
   renderPayments();
 }
 
+// Start: translate the page, then load the four lists
 applyLang();
 Object.values(loaders).forEach((load) => load().catch((err) => alert(err.message)));

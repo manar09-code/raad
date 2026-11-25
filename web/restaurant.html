@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Restaurant dashboard. The elements with an id are filled and used by js/restaurant.js; data-i18n elements are translated by js/i18n.js. -->
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -7,6 +8,7 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <!-- Top bar: logo, language buttons (setLang() is in i18n.js), the owner's name and the log out button (logout() is in api.js) -->
   <header class="topbar">
     <h1>Ra’ad</h1>
     <div class="topbar-right">
@@ -21,6 +23,7 @@
   </header>
 
   <main class="container">
+    <!-- Restaurant name, details and the open / closed button (PATCH /api/restaurants/mine) -->
     <div class="card statusbar">
       <div>
         <h2 id="restName"></h2>
@@ -32,11 +35,13 @@
       </div>
     </div>
 
+    <!-- Two tabs: incoming orders, and the menu -->
     <div class="tabs">
       <button class="tab active" data-tab="orders"><span data-i18n="tab.orders"></span><span id="pendingCount" class="count hidden"></span></button>
       <button class="tab" data-tab="menu" data-i18n="tab.menu"></button>
     </div>
 
+    <!-- Orders tab: filter by status, then one card per order (drawn by renderOrders()) -->
     <section id="ordersPanel">
       <div class="toolbar">
         <label for="statusFilter" style="margin:0" data-i18n="orders.filter"></label>
@@ -45,6 +50,7 @@
       <div id="ordersList" class="orders-grid"></div>
     </section>
 
+    <!-- Menu tab: form to add or edit a dish, then the table of dishes (drawn by renderMenu()) -->
     <section id="menuPanel" class="hidden">
       <form id="dishForm" class="card">
         <h3 id="formTitle"></h3>
@@ -62,6 +68,7 @@
         <div id="formError" class="error"></div>
       </form>
 
+      <!-- Table of dishes: the rows are added by renderMenu() -->
       <div class="card mt">
         <table>
           <thead>
@@ -79,9 +86,9 @@
     </section>
   </main>
 
+  <!-- Scripts, in this order: i18n.js (texts), api.js (calls to the API), then the script of this page, which uses both -->
   <script src="/js/i18n.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/restaurant.js"></script>
 </body>
 </html>
-

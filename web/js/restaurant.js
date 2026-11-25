@@ -1,11 +1,16 @@
-// Restaurant dashboard: incoming orders and menu management.
-// Everything here talks to the API through api() (defined in api.js).
+// restaurant.js: the restaurant dashboard (restaurant.html).
+// Files it works with: api.js (api(), requireRole()), i18n.js (t(), applyLang()), restaurant.html (the elements found by id).
+// API routes used: GET/PATCH /restaurants/mine, GET /orders/restaurant, PATCH /orders/:id/accept|ready|reject, POST/PATCH/DELETE /menu.
+// The restaurant sees the orders the client placed on the phone; every status change here is seen by the client's app (it asks the API every 5 seconds).
+// Only a logged-in restaurant account may stay on this page, otherwise api.js sends the visitor to the login page
 const user = requireRole('restaurant');
+// Show the owner's name in the top bar
 document.getElementById('who').textContent = user.name;
 
 // Texts of the page in French, English and Tunisian Arabic
 addTranslations({
   fr: {
+    // Currency shown after every amount
     'cur': 'DT',
     'tab.orders': 'Commandes', 'tab.menu': 'Menu',
     'rest.open': 'Ouvert', 'rest.closed': 'Fermé',
@@ -89,7 +94,9 @@ const $ = (id) => document.getElementById(id);
 function esc(s) {
   return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+// Amounts have 3 decimals because the Tunisian dinar is divided in 1000 millimes
 function money(n) { return Number(n).toFixed(3) + ' ' + t('cur'); }
+// Language code used to format dates
 function locale() { return LANG === 'ar' ? 'ar-TN' : LANG === 'en' ? 'en-GB' : 'fr-FR'; }
 
 // ---------- Header (restaurant name and open/closed) ----------
@@ -105,26 +112,35 @@ function renderHeader() {
 
 // ---------- Orders ----------
 function renderFilter() {
+  // Rebuilt at each language change, so remember the selected filter first
   const current = $('statusFilter').value;
+  // 'awaiting_payment' is not listed: those orders are not sent to the restaurant until the deposit is paid
   const statuses = ['pending', 'accepted', 'ready', 'picked_up', 'delivered', 'rejected', 'cancelled'];
   $('statusFilter').innerHTML = '<option value="">' + esc(t('orders.all')) + '</option>' +
     statuses.map((s) => '<option value="' + s + '">' + esc(t('status.' + s)) + '</option>').join('');
+  // Put the selected filter back
   $('statusFilter').value = current;
 }
 
 // HTML of one order card, with the buttons that fit its status
 function orderCard(o) {
+  // The API replaces clientId by the client's name and phone (populate)
   const client = o.clientId || {};
   const items = (o.items || []).map((i) =>
     `<li><span>${i.quantity} × ${esc(i.name)}</span><span>${money(i.price * i.quantity)}</span></li>`).join('');
+  // Only the actions that make sense for the current status are shown
   let buttons = '';
+  // New order: accept or reject it
   if (o.status === 'pending') {
     buttons = `<button class="btn btn-ok btn-sm" data-action="accept" data-id="${o._id}">${esc(t('btn.accept'))}</button>
                <button class="btn btn-bad btn-sm" data-action="reject" data-id="${o._id}">${esc(t('btn.reject'))}</button>`;
+  // Accepted order: tell the driver it is ready for pickup
   } else if (o.status === 'accepted') {
     buttons = `<button class="btn btn-primary btn-sm" data-action="ready" data-id="${o._id}">${esc(t('btn.ready'))}</button>`;
   }
+  // The client's note (for example: no onions), only if there is one
   const note = o.note ? '<div class="order-meta"><strong>' + esc(t('order.note')) + ':</strong> ' + esc(o.note) + '</div>' : '';
+  // The card is built as text with the values placed by ${...}; esc() protects against HTML injection. data-action and data-id are read by the click listener at the bottom of the file.
   return `<div class="card">
     <div class="order-head">
       <strong>#${esc(String(o._id).slice(-6))}</strong>
@@ -144,6 +160,7 @@ function orderCard(o) {
   </div>`;
 }
 
+// Draws the orders list (using the selected status filter) and the red counter of pending orders
 function renderOrders() {
   const filter = $('statusFilter').value;
   const list = filter ? orders.filter((o) => o.status === filter) : orders;
@@ -154,6 +171,7 @@ function renderOrders() {
 }
 
 // ---------- Menu ----------
+// Draws the table of dishes (all dishes, including the ones marked unavailable)
 function renderMenu() {
   if (!menu.length) {
     $('menuBody').innerHTML = '<tr><td colspan="5">' + esc(t('menu.empty')) + '</td></tr>';
@@ -178,8 +196,10 @@ function renderMenu() {
   }).join('');
 }
 
+// The form says 'Add a dish' or 'Edit a dish' depending on editingId
 function setFormTitle() { $('formTitle').textContent = t(editingId ? 'menu.edit' : 'menu.add'); }
 
+// Empties the form and goes back to 'add' mode
 function resetForm() {
   editingId = null;
   $('dishForm').reset();
@@ -204,6 +224,7 @@ function startEdit(id) {
 }
 
 // ---------- Loading data ----------
+// Loads the restaurant and its full menu from the API, then redraws
 async function loadRestaurant() {
   const data = await api('GET', '/restaurants/mine');
   restaurant = data.restaurant;
@@ -212,6 +233,7 @@ async function loadRestaurant() {
   renderMenu();
 }
 
+// Loads the orders of this restaurant, newest first. Called at start, after each action, and every 10 seconds.
 async function loadOrders() {
   try {
     orders = await api('GET', '/orders/restaurant');
@@ -220,6 +242,7 @@ async function loadOrders() {
 }
 
 // ---------- Events ----------
+// Tabs: show the Orders panel or the Menu panel, hide the other
 document.querySelectorAll('[data-tab]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
@@ -228,9 +251,11 @@ document.querySelectorAll('[data-tab]').forEach((btn) => {
   });
 });
 
+// Changing the filter only redraws: the data is already loaded
 $('statusFilter').addEventListener('change', renderOrders);
 $('cancelEdit').addEventListener('click', resetForm);
 
+// Open / closed button: the API answers with the updated restaurant. Clients see it on their phone.
 $('toggleOpen').addEventListener('click', async () => {
   try {
     restaurant = await api('PATCH', '/restaurants/mine', { isOpen: !restaurant.isOpen });
@@ -240,8 +265,10 @@ $('toggleOpen').addEventListener('click', async () => {
 
 // Add or update a dish
 $('dishForm').addEventListener('submit', async (e) => {
+  // Stop the browser from reloading the page when the form is sent
   e.preventDefault();
   $('formError').textContent = '';
+  // What is sent to the API (the backend checks it again)
   const body = {
     name: $('dishName').value.trim(),
     description: $('dishDescription').value.trim(),
@@ -250,6 +277,7 @@ $('dishForm').addEventListener('submit', async (e) => {
     imageUrl: $('dishImage').value.trim(),
   };
   try {
+    // Edit mode: update the dish; otherwise create a new one
     if (editingId) await api('PATCH', '/menu/' + editingId, body);
     else await api('POST', '/menu', body);
     resetForm();
@@ -259,15 +287,18 @@ $('dishForm').addEventListener('submit', async (e) => {
 
 // One listener for all buttons created by the render functions
 document.addEventListener('click', async (e) => {
+  // The buttons are created by JavaScript, so one listener on the whole page is used instead of one per button (event delegation)
   const el = e.target.closest('[data-action]');
   if (!el) return;
   const action = el.dataset.action;
   const id = el.dataset.id;
   try {
+    // The action name is also the end of the URL: PATCH /orders/:id/accept or /ready
     if (action === 'accept' || action === 'ready') {
       await api('PATCH', '/orders/' + id + '/' + action);
       await loadOrders();
     } else if (action === 'reject') {
+      // Ask for confirmation first: rejecting refunds the deposit to the client
       if (confirm(t('confirm.reject'))) {
         await api('PATCH', '/orders/' + id + '/reject');
         await loadOrders();
@@ -275,6 +306,7 @@ document.addEventListener('click', async (e) => {
     } else if (action === 'edit-dish') {
       startEdit(id);
     } else if (action === 'toggle-dish') {
+      // Switch a dish between available and unavailable (clients no longer see it)
       const m = menu.find((x) => x._id === id);
       await api('PATCH', '/menu/' + id, { available: !m.available });
       await loadRestaurant();
@@ -296,6 +328,7 @@ function onLangChange() {
   setFormTitle();
 }
 
+// Start: translate the page, load the data, then refresh the orders regularly (polling, simple and enough for this project)
 applyLang();
 loadRestaurant().catch((err) => alert(err.message));
 loadOrders();

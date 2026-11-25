@@ -1,12 +1,17 @@
+/* Ra'ad web style: one file for the login page and both dashboards.
+   Colors are CSS variables (--navy, --yellow...) so they are changed in one place. */
 :root{--navy:#14182B;--navy2:#1F2547;--yellow:#F5B921;--blue:#2A4BD7;--bg:#F4F1EA;--line:#DDD7C8;--muted:#6B6A66;--ok:#1E8E5A;--bad:#C0392B}
+/* Base: sizes include the padding, page font and background */
 *{box-sizing:border-box}
 body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--navy);line-height:1.4}
 h1,h2,h3{margin:0}
 .container{max-width:1100px;margin:0 auto;padding:24px}
+/* Top bar and cards */
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px;background:var(--navy);color:#F4F1EA}
 .topbar h1{font-size:22px;color:var(--yellow)}
 .topbar-right{display:flex;align-items:center;gap:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+/* Buttons: .btn-primary (yellow), .btn-dark, .btn-ghost (outline), .btn-ok (green), .btn-bad (red), .btn-sm (small) */
 .btn{border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer}
 .btn-primary{background:var(--yellow);color:var(--navy)}
 .btn-dark{background:var(--navy);color:#fff}
@@ -14,16 +19,20 @@ h1,h2,h3{margin:0}
 .btn-ok{background:var(--ok);color:#fff}
 .btn-bad{background:var(--bad);color:#fff}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+/* Form fields and tables */
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--navy)}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
 .error{color:var(--bad);min-height:20px;margin-top:10px;font-size:14px}
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);font-size:14px}
 th{color:var(--muted);font-weight:600}
+/* Small colored labels (status, open / closed) */
 .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#E8E4D8}
+/* FR / EN / AR buttons */
 .lang-switch{display:flex;gap:4px}
 .lang-switch button{background:transparent;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:8px;padding:4px 10px;cursor:pointer}
 .lang-switch button.active{background:var(--yellow);color:var(--navy);border-color:var(--yellow)}
+/* Login page */
 .login-page{min-height:100vh;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:20px}
 .login-box{width:100%;max-width:400px;color:#F4F1EA}
 .login-box .brand{text-align:center;color:var(--yellow);font-size:44px;font-weight:800;margin-bottom:4px}
@@ -31,6 +40,7 @@ th{color:var(--muted);font-weight:600}
 .login-box .lang-switch{justify-content:center;margin-bottom:18px}
 .login-box .card{color:var(--navy)}
 .login-box .btn{width:100%;margin-top:16px}
+/* Tabs, restaurant status bar and order cards (restaurant dashboard) */
 .tabs{display:flex;gap:8px;margin:20px 0}
 .tab{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;color:var(--navy);font-size:15px}
 .tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -49,44 +59,20 @@ th{color:var(--muted);font-weight:600}
 .money div{display:flex;justify-content:space-between}
 .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .btn-sm{padding:6px 12px;font-size:13px}
+/* Dish form layout */
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+/* One background color per order status: the class is 'st-' + the status */
 .st-pending{background:#FFF1C9}
 .st-accepted{background:#D9E4FF}
 .st-ready{background:#D5F0E2}
 .st-picked_up{background:#E6DDF7}
 .st-delivered{background:#CFEAD9}
 .st-rejected,.st-cancelled{background:#F6D9D5}
+/* Helpers: dimmed (disabled) rows, hidden elements, top margin */
 .dim{opacity:.55}
 .hidden{display:none}
 .mt{margin-top:20px}
-.tabs{display:flex;gap:8px;margin:20px 0}
-.tab{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;color:var(--navy);font-size:15px}
-.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-.count{background:var(--yellow);color:var(--navy);border-radius:999px;padding:0 8px;font-size:12px;margin-inline-start:6px}
-.statusbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.pill-open{background:#D5F0E2;color:var(--ok)}
-.pill-closed{background:#F6D9D5;color:var(--bad)}
-.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.toolbar select{width:auto}
-.orders-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-.order-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.order-meta{color:var(--muted);font-size:13px}
-.order-items{margin:10px 0;padding:0;list-style:none}
-.order-items li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0}
-.money{display:grid;gap:2px;font-size:14px;border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
-.money div{display:flex;justify-content:space-between}
-.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn-sm{padding:6px 12px;font-size:13px}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
-.st-pending{background:#FFF1C9}
-.st-accepted{background:#D9E4FF}
-.st-ready{background:#D5F0E2}
-.st-picked_up{background:#E6DDF7}
-.st-delivered{background:#CFEAD9}
-.st-rejected,.st-cancelled{background:#F6D9D5}
-.dim{opacity:.55}
-.hidden{display:none}
-.mt{margin-top:20px}
+/* Admin statistics: number cards and the bars per order status */
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .stat .num{font-size:26px;font-weight:800;margin-top:4px}
 .bar-row{display:flex;align-items:center;gap:10px;margin:8px 0}
@@ -95,8 +81,10 @@ th{color:var(--muted);font-weight:600}
 .bar-fill{height:100%;background:var(--blue)}
 .bar-num{width:36px;text-align:end;font-weight:700}
 .ok{color:var(--ok)}
+/* Wide tables scroll sideways on small screens */
 .table-wrap{overflow-x:auto}
 
+/* Dish photo in the menu table */
 .dish-cell{display:flex;align-items:center;gap:12px}
 .thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
 .thumb-empty{background:#E8E4D8}

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Login page of the web app (restaurants and admins). Clients and drivers use the mobile apps. -->
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -6,6 +7,7 @@
   <title>Ra’ad</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
+<!-- The text of every element with data-i18n is filled in by applyLang() in i18n.js -->
 <body class="login-page">
   <div class="login-box">
     <div class="brand">Ra’ad</div>
@@ -15,6 +17,7 @@
       <button data-lang="en" onclick="setLang('en')">EN</button>
       <button data-lang="ar" onclick="setLang('ar')">عربي</button>
     </div>
+    <!-- The form is not sent by the browser: the script below sends it to POST /api/auth/login -->
     <form id="loginForm" class="card">
       <label for="email" data-i18n="login.email"></label>
       <input id="email" name="email" type="email" required>
@@ -24,30 +27,37 @@
       <div id="error" class="error"></div>
     </form>
   </div>
+  <!-- i18n.js gives t() and applyLang(); api.js gives api(), saveSession() and getUser() -->
   <script src="/js/i18n.js"></script>
   <script src="/js/api.js"></script>
   <script>
+    <!-- Script of the login page -->
     const form = document.getElementById('loginForm');
     const errorBox = document.getElementById('error');
 
     // Restaurants and admins use the web app; clients and drivers use the mobile apps
     function go(role) { location.href = role === 'admin' ? '/admin.html' : '/restaurant.html'; }
 
+    <!-- Already logged in as a restaurant or an admin: skip the login page -->
     const existing = getUser();
     if (existing && (existing.role === 'restaurant' || existing.role === 'admin')) go(existing.role);
 
     form.addEventListener('submit', async (e) => {
+      <!-- Stop the browser from reloading the page -->
       e.preventDefault();
       errorBox.textContent = '';
       try {
+        <!-- The API answers { token, user } -->
         const data = await api('POST', '/auth/login', { email: form.email.value, password: form.password.value });
         if (data.user.role !== 'restaurant' && data.user.role !== 'admin') {
           errorBox.textContent = t('login.wrongRole');
           return;
         }
+        <!-- Keep the token in the browser: api() sends it with every later request -->
         saveSession(data.token, data.user);
         go(data.user.role);
       } catch (err) {
+        <!-- 401 means wrong e-mail or password; any other error shows the message sent by the API -->
         errorBox.textContent = err.status === 401 ? t('login.error') : err.message;
       }
     });

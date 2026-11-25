@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Admin dashboard. The elements with an id are filled and used by js/admin.js; data-i18n elements are translated by js/i18n.js. -->
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -7,6 +8,7 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <!-- Top bar: logo, language buttons (setLang() is in i18n.js), the admin's name and the log out button (logout() is in api.js) -->
   <header class="topbar">
     <h1>Ra’ad</h1>
     <div class="topbar-right">
@@ -21,6 +23,7 @@
   </header>
 
   <main class="container">
+    <!-- Four tabs; the data-tab value is the start of the panel id (stats > statsPanel) -->
     <div class="tabs">
       <button class="tab active" data-tab="stats" data-i18n="tab.stats"></button>
       <button class="tab" data-tab="restaurants" data-i18n="tab.restaurants"></button>
@@ -28,6 +31,7 @@
       <button class="tab" data-tab="payments" data-i18n="tab.payments"></button>
     </div>
 
+    <!-- Statistics tab: number cards, bars per order status, and a table per restaurant (GET /api/admin/stats) -->
     <section id="statsPanel">
       <div id="statCards" class="stats-grid"></div>
       <div class="card mt">
@@ -45,6 +49,7 @@
       </div>
     </section>
 
+    <!-- Restaurants tab: form creating a restaurant and its owner account, then the list of restaurants -->
     <section id="restaurantsPanel" class="hidden">
       <form id="restForm" class="card">
         <h3 data-i18n="rest.add"></h3>
@@ -68,6 +73,7 @@
       </div>
     </section>
 
+    <!-- Users tab: all accounts, with a button to disable or enable them -->
     <section id="usersPanel" class="hidden">
       <div class="card table-wrap">
         <table>
@@ -77,6 +83,7 @@
       </div>
     </section>
 
+    <!-- Payments tab: the latest payments (deposits, balances, refunds) -->
     <section id="paymentsPanel" class="hidden">
       <div class="card table-wrap">
         <table>
@@ -87,6 +94,7 @@
     </section>
   </main>
 
+  <!-- Scripts, in this order: i18n.js (texts), api.js (calls to the API), then the script of this page, which uses both -->
   <script src="/js/i18n.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/admin.js"></script>
