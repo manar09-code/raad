@@ -1,3 +1,4 @@
+// Reusable password text field used by the login and register screens.
 package com.raad.app.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,7 @@ import com.raad.app.R
 // A password field with a Show / Hide button
 @Composable
 fun PasswordField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier) {
+    // remember keeps the value while the screen redraws; changing it redraws the field (show or hide the dots)
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value,

@@ -1,3 +1,5 @@
+// Loading of the dish and restaurant photos. The photos are files of the web folder served by the API,
+// so the phone downloads them from the API (library Coil) and shows an emoji tile if there is none.
 package com.raad.app.ui
 
 import androidx.compose.foundation.background
@@ -36,6 +38,7 @@ fun RemoteImage(path: String?, emoji: String, modifier: Modifier = Modifier) {
         ImagePlaceholder(emoji, modifier)
         return
     }
+    // Coil downloads the image in the background and caches it
     SubcomposeAsyncImage(
         model = url,
         contentDescription = null,

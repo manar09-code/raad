@@ -1,3 +1,6 @@
+// Profile screen: name, phone, address, language and light/dark theme.
+// Name, phone and address are saved on the server (PATCH /api/auth/me); language and theme are kept on the phone (AppSettings)
+// and apply immediately. The e-mail cannot be changed here.
 package com.raad.app.ui
 
 import androidx.compose.foundation.clickable
@@ -47,6 +50,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
+// What the screen shows after pressing Save: a spinner, a "saved" message or an error
 data class ProfileState(
     val loading: Boolean = false,
     val saved: Boolean = false,
@@ -54,6 +58,7 @@ data class ProfileState(
     val unauthorized: Boolean = false
 )
 
+// Logic of the profile screen (a ViewModel keeps the state while the screen redraws)
 class ProfileViewModel : ViewModel() {
     private val _state = MutableStateFlow(ProfileState())
     val state: StateFlow<ProfileState> = _state
@@ -66,6 +71,7 @@ class ProfileViewModel : ViewModel() {
                 val response = Api.service.updateProfile(
                     UpdateProfileRequest(name.trim(), phone.trim(), address.trim(), AppSettings.language.ifEmpty { null })
                 )
+                // The saved user replaces the one stored on the phone, so the new name shows everywhere
                 Session.user = response.user
                 ProfileState(saved = true)
             } catch (e: HttpException) {
@@ -82,6 +88,7 @@ class ProfileViewModel : ViewModel() {
 fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit, vm: ProfileViewModel = viewModel()) {
     val state by vm.state.collectAsState()
     val user = Session.user
+    // The fields start with the current values of the logged-in user
     var name by remember { mutableStateOf(user?.name.orEmpty()) }
     var phone by remember { mutableStateOf(user?.phone.orEmpty()) }
     var address by remember { mutableStateOf(user?.address.orEmpty()) }
@@ -147,6 +154,7 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit, vm: ProfileViewModel
 
         Spacer(Modifier.height(16.dp))
         Button(
+            // Sends the three fields to the API
             onClick = { vm.save(name, phone, address) },
             enabled = !state.loading && name.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
@@ -192,4 +200,3 @@ private fun LanguageOption(code: String, label: String) {
         Text(label)
     }
 }
-

@@ -1,3 +1,4 @@
+// Entry point of the Android app. Android starts this activity when the user opens Ra'ad.
 package com.raad.app
 
 import android.os.Bundle

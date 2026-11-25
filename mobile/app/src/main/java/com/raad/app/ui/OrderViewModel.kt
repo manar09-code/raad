@@ -1,3 +1,7 @@
+// Logic of the order tracking screen: loads the order, cancels it, and sends the client's ratings.
+// Routes: GET /api/orders/{id}, PATCH /api/orders/{id}/cancel, GET and POST /api/reviews.
+// A ViewModel keeps the data of a screen alive while the screen redraws or the phone rotates.
+// The screen only DISPLAYS the state; the ViewModel calls the API and UPDATES the state.
 package com.raad.app.ui
 
 import androidx.lifecycle.ViewModel
@@ -14,6 +18,7 @@ class OrderViewModel : ViewModel() {
     private val _state = MutableStateFlow(LoadState<OrderDetail>())
     val state: StateFlow<LoadState<OrderDetail>> = _state
 
+    // Shows an error if the cancellation was refused (for example the restaurant already accepted)
     private val _cancelFailed = MutableStateFlow(false)
     val cancelFailed: StateFlow<Boolean> = _cancelFailed
 
@@ -43,6 +48,7 @@ class OrderViewModel : ViewModel() {
         }
     }
 
+    // Cancels a pending order. The API refunds the deposit through the payment service.
     fun cancel(orderId: String) {
         viewModelScope.launch {
             try {
@@ -55,6 +61,7 @@ class OrderViewModel : ViewModel() {
         }
     }
 
+    // Loads the ratings already given, to show the stars and pre-fill the comment box
     fun loadReviews(orderId: String) {
         viewModelScope.launch {
             try {

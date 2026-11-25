@@ -1,3 +1,8 @@
+// Tracking screen of one order, for the client: status steps, payments, call buttons, cancel, and the ratings.
+// Data: GET /api/orders/{id} (reloaded every 5 seconds), PATCH /api/orders/{id}/cancel, /api/reviews.
+// The restaurant dashboard and the driver change the status; this screen simply shows it. Logic: OrderViewModel.kt.
+// Jetpack Compose in short: a screen is a function marked @Composable that DESCRIBES the interface.
+// When a value created with mutableStateOf or collected from a StateFlow changes, Compose runs the function again and redraws.
 package com.raad.app.ui
 
 import android.content.Intent
@@ -43,6 +48,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.raad.app.R
 import kotlinx.coroutines.delay
 
+// The steps of a normal order, in order. rejected and cancelled are handled apart.
 private val STEPS = listOf("pending", "accepted", "ready", "picked_up", "delivered")
 
 @Composable
@@ -85,12 +91,15 @@ fun OrderScreen(
     val reviews by vm.reviews.collectAsState()
     val savedComment by vm.savedComment.collectAsState()
     val rateFailed by vm.rateFailed.collectAsState()
+    // Is the "Cancel this order?" dialog open?
     var confirmCancel by remember { mutableStateOf(false) }
     var comment by remember { mutableStateOf("") } // optional comment sent with the restaurant rating
     val context = LocalContext.current
 
+    // The order and its payments, restaurant and driver (null until the first answer)
     val detail = state.data
 
+    // Polling: ask the API again every 5 seconds, so the status moves by itself while the restaurant and the driver work. The loop stops when the screen closes.
     LaunchedEffect(orderId) {
         while (true) {
             vm.load(orderId)
@@ -146,6 +155,7 @@ fun OrderScreen(
             )
             Text(stringResource(R.string.refund_note))
         } else {
+            // Steps up to the current one are filled in red, the others stay gray
             val current = STEPS.indexOf(order.status)
             STEPS.forEachIndexed { index, step ->
                 Row(
@@ -173,6 +183,7 @@ fun OrderScreen(
         // Call buttons while the order is active
         val restaurantPhone = detail.restaurant?.phone
         val driverPhone = detail.driver?.phone
+        // The call buttons are only useful while the order is on its way
         val active = order.status in STEPS && order.status != "delivered"
         if (active && (restaurantPhone != null || driverPhone != null)) {
             Spacer(Modifier.height(12.dp))
@@ -312,4 +323,3 @@ private fun InfoRow(label: String, value: String, bold: Boolean = false) {
         Text(value, fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium)
     }
 }
-

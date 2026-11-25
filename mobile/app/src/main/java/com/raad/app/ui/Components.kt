@@ -1,3 +1,4 @@
+// Small reusable pieces of interface shared by several screens.
 package com.raad.app.ui
 
 import androidx.compose.foundation.background
@@ -62,6 +63,7 @@ fun QtyButton(text: String, filled: Boolean, enabled: Boolean = true, onClick: (
 }
 
 @Composable
+// A spinner in the middle of the screen, shown while data loads
 fun CenteredLoading() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
 }

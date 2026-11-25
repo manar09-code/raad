@@ -1,3 +1,4 @@
+// Small pieces shared by the login and register screens.
 package com.raad.app.ui
 
 import androidx.compose.foundation.Image

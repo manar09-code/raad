@@ -1,3 +1,6 @@
+// Home screen of a client: the restaurants from GET /api/restaurants, with search, filters and favorites.
+// Jetpack Compose in short: a screen is a function marked @Composable that DESCRIBES the interface.
+// When a value created with mutableStateOf or collected from a StateFlow changes, Compose runs the function again and redraws.
 package com.raad.app.ui
 
 import androidx.compose.foundation.clickable
@@ -52,6 +55,7 @@ fun RestaurantsScreen(
 ) {
     val state by vm.state.collectAsState()
     val favorites by vm.favorites.collectAsState()
+    // The three filters: cuisine chip, favorites only, and the search text. They only filter the list already loaded on the phone.
     var cuisine by remember { mutableStateOf<String?>(null) }
     var onlyFavorites by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -69,6 +73,7 @@ fun RestaurantsScreen(
         }
 
         when {
+            // Three possible states: loading, error (with a Retry button), or the list
             state.loading -> CenteredLoading()
             state.error -> Column(
                 modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -81,14 +86,17 @@ fun RestaurantsScreen(
             }
             else -> {
                 val all = state.data.orEmpty()
+                // The chips (Grillades, Desserts, Burgers...) are built from the cuisines present in the data
                 val cuisines = all.mapNotNull { it.cuisine }.distinct().sorted()
                 val text = query.trim()
+                // The restaurants that match the filters and the search text
                 val shown = all.filter { r ->
                     (cuisine == null || r.cuisine == cuisine) &&
                         (!onlyFavorites || r.id in favorites) &&
                         (text.isEmpty() || listOfNotNull(r.name, r.cuisine, r.city).any { it.contains(text, ignoreCase = true) })
                 }
 
+                // Greeting with the first name of the logged-in user
                 val firstName = Session.user?.name.orEmpty().substringBefore(' ')
                 Text(
                     stringResource(R.string.hello_user, firstName),
@@ -134,6 +142,7 @@ fun RestaurantsScreen(
                     )
                 }
 
+                // The scrolling list of cards
                 LazyColumn(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)

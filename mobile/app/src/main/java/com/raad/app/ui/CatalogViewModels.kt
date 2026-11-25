@@ -1,3 +1,7 @@
+// Logic of the restaurant list and of the menu screen (routes GET /api/restaurants, /api/restaurants/{id},
+// /api/favorites and /api/reviews/restaurant/{id}).
+// A ViewModel keeps the data of a screen alive while the screen redraws or the phone rotates.
+// The screen only DISPLAYS the state; the ViewModel calls the API and UPDATES the state.
 package com.raad.app.ui
 
 import androidx.lifecycle.ViewModel
@@ -12,6 +16,7 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
 // State of a screen that loads data from the API
+// Generic state of a screen that loads data: loading, error, token refused (401) or the data itself. <T> is the type of the data.
 data class LoadState<T>(
     val loading: Boolean = true,
     val error: Boolean = false,
@@ -19,6 +24,7 @@ data class LoadState<T>(
     val data: T? = null
 )
 
+// The list of restaurants of the home screen, with the favorites (hearts)
 class RestaurantsViewModel : ViewModel() {
     private val _state = MutableStateFlow(LoadState<List<Restaurant>>())
     val state: StateFlow<LoadState<List<Restaurant>>> = _state
@@ -27,10 +33,12 @@ class RestaurantsViewModel : ViewModel() {
     private val _favorites = MutableStateFlow<Set<String>>(emptySet())
     val favorites: StateFlow<Set<String>> = _favorites
 
+    // Runs when the ViewModel is created: the list is loaded as soon as the home screen opens
     init {
         load()
     }
 
+    // Loads the restaurants (each with its average rating) and the favorites
     fun load() {
         viewModelScope.launch {
             _state.value = LoadState(loading = true)
@@ -68,6 +76,7 @@ class RestaurantsViewModel : ViewModel() {
     }
 }
 
+// The menu of one restaurant, with its ratings and comments
 class MenuViewModel : ViewModel() {
     private val _state = MutableStateFlow(LoadState<RestaurantDetail>())
     val state: StateFlow<LoadState<RestaurantDetail>> = _state

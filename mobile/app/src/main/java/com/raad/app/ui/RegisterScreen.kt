@@ -1,3 +1,6 @@
+// Register screen: creates a client or driver account (POST /api/auth/register).
+// Jetpack Compose in short: a screen is a function marked @Composable that DESCRIBES the interface.
+// When a value created with mutableStateOf or collected from a StateFlow changes, Compose runs the function again and redraws.
 package com.raad.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +50,7 @@ fun RegisterScreen(
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    // The user chooses to be a client or a driver. Restaurant and admin accounts are created by the admin dashboard.
     var role by remember { mutableStateOf("client") }
 
     Column(
@@ -87,6 +91,7 @@ fun RegisterScreen(
             label = stringResource(R.string.password)
         )
         Spacer(Modifier.height(12.dp))
+        // stringResource reads the text of the chosen language (res/values, values-fr, values-ar)
         Text(stringResource(R.string.i_am))
         Row(verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = role == "client", onClick = { role = "client" })
@@ -102,6 +107,7 @@ fun RegisterScreen(
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = { vm.register(name, email, password, phone, role, onRegistered) },
+            // Same rules as the API: a name, an email and a password of at least 6 characters
             enabled = !state.loading && name.isNotBlank() && email.isNotBlank() && password.length >= 6,
             modifier = Modifier.fillMaxWidth()
         ) {

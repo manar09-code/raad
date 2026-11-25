@@ -1,3 +1,6 @@
+// Menu of one restaurant (GET /api/restaurants/{id}): cover, dishes by category, + / - buttons and the reviews.
+// Jetpack Compose in short: a screen is a function marked @Composable that DESCRIBES the interface.
+// When a value created with mutableStateOf or collected from a StateFlow changes, Compose runs the function again and redraws.
 package com.raad.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +56,7 @@ fun MenuScreen(
     val reviews by vm.reviews.collectAsState()
     var pending by remember { mutableStateOf<MenuItem?>(null) } // dish waiting for the "new cart?" answer
 
+    // Loads the menu once when the screen opens
     LaunchedEffect(restaurantId) { vm.load(restaurantId) }
     LaunchedEffect(state.unauthorized) { if (state.unauthorized) onLogout() }
 
@@ -77,6 +81,7 @@ fun MenuScreen(
             else -> {
                 val menuData = detail ?: return@Column
                 val restaurant = menuData.restaurant
+                // Dishes grouped by category (Entrées, Plats, Desserts...)
                 val grouped = menuData.menu.groupBy { it.category.orEmpty() }
 
                 LazyColumn(
@@ -125,6 +130,7 @@ fun MenuScreen(
                                 quantity = Cart.quantityOf(dish.id),
                                 enabled = restaurant.isOpen,
                                 onAdd = {
+                                    // A cart holds the dishes of only one restaurant: adding from another one asks to replace it
                                     val other = Cart.restaurantId
                                     if (other != null && other != restaurant.id) pending = dish
                                     else Cart.add(restaurant, dish)
@@ -162,6 +168,7 @@ fun MenuScreen(
                     }
                 }
 
+                // The "View cart" button appears as soon as the cart has a dish
                 if (Cart.count > 0) {
                     Button(
                         onClick = onOpenCart,
@@ -171,6 +178,7 @@ fun MenuScreen(
                     }
                 }
 
+                // The dialog "Start a new cart?"
                 pending?.let { dish ->
                     AlertDialog(
                         onDismissRequest = { pending = null },

@@ -1,3 +1,6 @@
+// The cart screen. Everything shown comes from the Cart object (data/Cart.kt); nothing is sent to the API here.
+// Jetpack Compose in short: a screen is a function marked @Composable that DESCRIBES the interface.
+// When a value created with mutableStateOf or collected from a StateFlow changes, Compose runs the function again and redraws.
 package com.raad.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -38,12 +41,14 @@ fun CartScreen(onBack: () -> Unit, onCheckout: () -> Unit) {
         if (Cart.lines.isEmpty()) {
             Spacer(Modifier.height(24.dp))
             Text(stringResource(R.string.cart_empty))
+            // An empty cart shows only the message
             return@Column
         }
 
         Text(Cart.restaurantName, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
 
+        // LazyColumn is a scrolling list that only draws the lines visible on screen
         LazyColumn(Modifier.weight(1f)) {
             items(Cart.lines.toList(), key = { it.itemId }) { line ->
                 Row(
@@ -61,6 +66,7 @@ fun CartScreen(onBack: () -> Unit, onCheckout: () -> Unit) {
             }
         }
 
+        // The money rule: the deposit (half) is paid now by card, the balance (other half) at delivery
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AmountRow(stringResource(R.string.total), money(Cart.total), bold = true)
             AmountRow(stringResource(R.string.deposit_now), money(Cart.deposit))

@@ -1,3 +1,8 @@
+// Home screen of a driver: the orders ready to take, and the driver's own deliveries.
+// Data: GET /api/orders/available and /api/orders/deliveries, refreshed every 5 seconds. Logic: DriverViewModel.kt.
+// Money rule shown to the driver: cash balance = collect it; online balance = charged by the app at delivery.
+// Jetpack Compose in short: a screen is a function marked @Composable that DESCRIBES the interface.
+// When a value created with mutableStateOf or collected from a StateFlow changes, Compose runs the function again and redraws.
 package com.raad.app.ui
 
 import android.content.Intent
@@ -46,12 +51,14 @@ import com.raad.app.data.OrderLine
 import kotlinx.coroutines.delay
 
 
+// Message to show for each DriverMessage (taken by another driver, failed, no network)
 private fun messageRes(message: DriverMessage): Int = when (message) {
     DriverMessage.TAKEN -> R.string.order_taken
     DriverMessage.FAILED -> R.string.action_failed
     DriverMessage.NETWORK -> R.string.error_network
 }
 
+// Label of each order status in the user's language
 private fun statusRes(status: String): Int = when (status) {
     "picked_up" -> R.string.status_picked_up
     "delivered" -> R.string.status_delivered
@@ -69,9 +76,11 @@ private fun contactLine(contact: Contact?): String =
 @Composable
 fun DriverScreen(onOpenProfile: () -> Unit, onLogout: () -> Unit, vm: DriverViewModel = viewModel()) {
     val state by vm.state.collectAsState()
+    // 0 = Available orders, 1 = My deliveries
     var tab by remember { mutableStateOf(0) }
     val context = LocalContext.current
 
+    // Polling every 5 seconds: a new ready order appears without any push notification
     LaunchedEffect(Unit) {
         while (true) {
             vm.refresh()
@@ -97,6 +106,7 @@ fun DriverScreen(onOpenProfile: () -> Unit, onLogout: () -> Unit, vm: DriverView
         ) {
             Text("Ra’ad", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.weight(1f))
+            // null: a driver has no "My orders" entry
             AppMenu(onOpenOrders = null, onOpenProfile = onOpenProfile, onLogout = onLogout)
         }
 
@@ -176,6 +186,7 @@ fun DriverScreen(onOpenProfile: () -> Unit, onLogout: () -> Unit, vm: DriverView
 }
 
 @Composable
+// Tells the driver what to do with the balance: collect it in cash, or that it will be charged online
 private fun BalanceHint(method: String, amount: Double) {
     val text = if (method == "online") {
         stringResource(R.string.online_charge_hint, money(amount))
@@ -186,6 +197,7 @@ private fun BalanceHint(method: String, amount: Double) {
 }
 
 @Composable
+// Card of an order waiting for a driver, with the Accept button (first driver wins, the others get "already taken")
 private fun AvailableCard(order: AvailableOrder, busy: Boolean, onAccept: () -> Unit) {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -205,6 +217,7 @@ private fun AvailableCard(order: AvailableOrder, busy: Boolean, onAccept: () -> 
 }
 
 @Composable
+// Card of one of my deliveries: shows the next button (Picked up, then Delivered) and the call buttons
 private fun DeliveryCard(
     delivery: Delivery,
     busy: Boolean,
@@ -213,6 +226,7 @@ private fun DeliveryCard(
     onCallRestaurant: () -> Unit,
     onCallClient: () -> Unit
 ) {
+    // A delivered order stays in the list but has no more buttons
     val finished = delivery.status == "delivered"
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -256,5 +270,3 @@ private fun DeliveryCard(
         }
     }
 }
-
-

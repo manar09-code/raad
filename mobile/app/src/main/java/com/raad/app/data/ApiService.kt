@@ -1,3 +1,7 @@
+// The link between the phone and the API. Retrofit turns each function below into an HTTP request:
+// the annotation gives the method and the path (@GET, @POST...), @Body is the JSON sent, and the return
+// type is the JSON received. "suspend" means the call runs in the background without freezing the screen.
+// The same routes are described in docs/api.md and implemented in backend/src/routes.
 package com.raad.app.data
 
 import okhttp3.OkHttpClient
@@ -12,6 +16,7 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 
 // The API routes the app can call
+// All the routes the app can call
 interface ApiService {
     @POST("api/auth/login")
     suspend fun login(@Body body: LoginRequest): AuthResponse
@@ -81,6 +86,7 @@ interface ApiService {
     suspend fun deliverOrder(@Path("id") id: String, @Body body: DeliverRequest): Order
 }
 
+// Creates the Retrofit client once and shares it with the whole app (Api.service.login(...))
 object Api {
     // With the USB cable and "adb reverse", the phone reaches the API on the PC at localhost
     const val BASE_URL = "http://localhost:5000/"
@@ -94,6 +100,7 @@ object Api {
         }
         .build()
 
+    // Retrofit builds the real implementation of ApiService; Gson converts between JSON and the data classes
     val service: ApiService = Retrofit.Builder()
         .baseUrl(BASE_URL)
         .client(client)

@@ -1,3 +1,5 @@
+// First home screen written for the project. It is no longer used for navigation:
+// RaadApp.kt now shows RestaurantsScreen for clients and DriverScreen for drivers.
 package com.raad.app.ui
 
 import androidx.compose.foundation.layout.Arrangement

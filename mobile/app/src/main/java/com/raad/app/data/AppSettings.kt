@@ -1,3 +1,5 @@
+// Preferences of this phone (language and light/dark theme), saved in SharedPreferences.
+// Unlike Session, they are kept when the user logs out.
 package com.raad.app.data
 
 import android.content.Context
@@ -25,11 +27,13 @@ object AppSettings {
         theme = prefs.getString("theme", "") ?: ""
     }
 
+    // Changes the language at once (RaadApp reads it and redraws everything) and saves it
     fun chooseLanguage(code: String) {
         language = code
         prefs.edit().putString("language", code).apply()
     }
 
+    // Changes the theme at once and saves it
     fun chooseTheme(value: String) {
         theme = value
         prefs.edit().putString("theme", value).apply()

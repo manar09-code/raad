@@ -1,3 +1,4 @@
+// "My orders": the client's past and current orders (GET /api/orders/mine). A tap opens the tracking screen.
 package com.raad.app.ui
 
 import androidx.compose.foundation.clickable
@@ -42,6 +43,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+// Logic of the history screen: loads the list once when the screen opens
 class HistoryViewModel : ViewModel() {
     private val _state = MutableStateFlow(LoadState<List<HistoryOrder>>())
     val state: StateFlow<LoadState<List<HistoryOrder>>> = _state

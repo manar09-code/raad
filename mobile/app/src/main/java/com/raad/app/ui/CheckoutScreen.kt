@@ -1,3 +1,8 @@
+// The checkout screen: delivery address, note, how to pay the balance, and the card for the 50 % deposit.
+// On Pay, the CheckoutViewModel sends everything to POST /api/orders; the API forwards the card to the payment service.
+// The card number is never saved on the phone.
+// Jetpack Compose in short: a screen is a function marked @Composable that DESCRIBES the interface.
+// When a value created with mutableStateOf or collected from a StateFlow changes, Compose runs the function again and redraws.
 package com.raad.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +57,7 @@ private fun formatExpiry(input: String): String {
 }
 
 @Composable
+// Turns an error of the ViewModel into a message in the user's language
 private fun checkoutErrorText(error: CheckoutError): String = stringResource(
     when (error) {
         CheckoutError.INVALID_CARD -> R.string.err_card_invalid
@@ -74,14 +80,17 @@ fun CheckoutScreen(
     vm: CheckoutViewModel = viewModel()
 ) {
     val state by vm.state.collectAsState()
+    // The address starts as the one saved in the profile
     var address by remember { mutableStateOf(Session.user?.address.orEmpty()) }
     var note by remember { mutableStateOf("") }
     var balanceMethod by remember { mutableStateOf("cash") }
     var number by remember { mutableStateOf("") }
     var expiry by remember { mutableStateOf("") }
     var cvc by remember { mutableStateOf("") }
+    // Message of a mistake found on the phone before sending (a string resource id)
     var formError by remember { mutableStateOf<Int?>(null) }
 
+    // LaunchedEffect runs code when a value changes: here, an expired login sends the user back to the login screen
     LaunchedEffect(state.error) { if (state.error == CheckoutError.UNAUTHORIZED) onLogout() }
 
     Column(
@@ -116,6 +125,7 @@ fun CheckoutScreen(
         )
 
         Spacer(Modifier.height(16.dp))
+        // How the second half will be paid: cash to the driver, or by card online at delivery
         Text(stringResource(R.string.balance_method), fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = balanceMethod == "cash", onClick = { balanceMethod = "cash" })
@@ -134,6 +144,7 @@ fun CheckoutScreen(
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = number,
+            // The text is reformatted on every key press (groups of 4 digits)
             onValueChange = { number = formatCardNumber(it) },
             label = { Text(stringResource(R.string.card_number)) },
             singleLine = true,
@@ -155,6 +166,7 @@ fun CheckoutScreen(
                 onValueChange = { cvc = it.filter { c -> c.isDigit() }.take(4) },
                 label = { Text(stringResource(R.string.card_cvc)) },
                 singleLine = true,
+                // The security code is shown as dots
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                 modifier = Modifier.weight(1f)
@@ -181,6 +193,7 @@ fun CheckoutScreen(
                 val year = expiryDigits.drop(2).toIntOrNull() ?: 0
                 val expiryLooksRight = expiryDigits.length == 4 && month in 1..12
 
+                // First the phone checks the simple mistakes. The API and the payment service check everything again (never trust the phone).
                 // Each field has its own message, then the order is sent
                 when {
                     address.isBlank() -> formError = R.string.err_form_address
@@ -189,6 +202,7 @@ fun CheckoutScreen(
                     cvc.length !in 3..4 -> formError = R.string.err_cvc_invalid
                     else -> {
                         formError = null
+                        // A 2-digit year like 30 becomes 2030
                         val card = PaymentCard(digits, month, 2000 + year, cvc)
                         vm.submit(address.trim(), balanceMethod, note.trim(), card, onOrderPlaced)
                     }

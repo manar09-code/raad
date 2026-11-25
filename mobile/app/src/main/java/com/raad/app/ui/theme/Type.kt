@@ -1,3 +1,4 @@
+// Text styles of the app (size, weight, spacing). Only the body text is customized; the other styles use the Material defaults.
 package com.raad.app.ui.theme
 
 import androidx.compose.material3.Typography

@@ -1,3 +1,4 @@
+// Three-dots menu used in the top bar of the screens (the bottom bar now covers the main navigation).
 package com.raad.app.ui
 
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import com.raad.app.R
 // The three-dots menu: My orders (clients only), Profile and Log out
 @Composable
 fun AppMenu(onOpenOrders: (() -> Unit)?, onOpenProfile: () -> Unit, onLogout: () -> Unit) {
+    // Is the dropdown open? remember keeps it across redraws
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { open = true }) {

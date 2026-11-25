@@ -1,3 +1,4 @@
+// Data classes for the restaurants and their menu (routes GET /api/restaurants and /api/restaurants/{id}).
 package com.raad.app.data
 
 import com.google.gson.annotations.SerializedName
@@ -16,6 +17,7 @@ data class Restaurant(
     val ratingCount: Int
 )
 
+// A dish of a menu. imageUrl is a path like /images/dishes/tajine.jpg served by the API.
 data class MenuItem(
     @SerializedName("_id") val id: String,
     val name: String,
@@ -26,4 +28,5 @@ data class MenuItem(
     val available: Boolean
 )
 
+// Answer of GET /api/restaurants/{id}: the restaurant and its available dishes
 data class RestaurantDetail(val restaurant: Restaurant, val menu: List<MenuItem>)
