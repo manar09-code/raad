@@ -10,6 +10,8 @@ Ra’ad (« tonnerre » en arabe) est une application de livraison de repas pour
 | [api.md](api.md) | Référence de l’API REST et du service de paiement |
 | [guide-demarrage.md](guide-demarrage.md) | Installation, lancement, comptes de démonstration et cartes de test |
 | [presentation.md](presentation.md) | Contenu de la présentation du projet (7 diapositives) |
+| [how-it-works.md](how-it-works.md) | Guide pour comprendre tout le projet (en anglais) : les cinq parties et leurs liens, une commande pas à pas, le service de paiement, visite guidée du code Kotlin, questions probables du jury |
+| [demo-script.md](demo-script.md) | Déroulé de la démonstration en direct, minute par minute (en anglais) |
 | [logo.svg](logo.svg) | Logo de l’application |
 
 ## Structure du dépôt
