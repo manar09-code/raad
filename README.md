@@ -96,7 +96,8 @@ Test cards (expiry `12/30`, CVC `123`): `4242 4242 4242 4242` is accepted, `4000
 | [docs/besoins.md](docs/besoins.md) | Requirements and business rules |
 | [docs/backlog.md](docs/backlog.md) | Product backlog: 34 user stories |
 | [docs/guide-demarrage.md](docs/guide-demarrage.md) | Installation and first launch |
-| [docs/presentation.md](docs/presentation.md) | Content of the 13 presentation slides |
+| [docs/presentation.md](docs/presentation.md) | Content of the 14 presentation slides |
+| [docs/Raad_delivery_app.pdf](docs/Raad_delivery_app.pdf) | The final presentation (PDF) |
 
 The code is commented throughout, so each file explains what it does and how it connects to the others.
 

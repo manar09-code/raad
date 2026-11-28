@@ -1,6 +1,6 @@
 # Présentation de Ra’ad
 
-Contenu des 13 diapositives de la présentation, dans l’ordre. Le support a été réalisé avec Canva aux couleurs de l’application (rouge #E70013, jaune #F5B921, noir #111114) et le logo de l’application figure sur les diapositives principales.
+Contenu des 14 diapositives de la présentation, dans l’ordre. La version finale est disponible en PDF : [Raad_delivery_app.pdf](Raad_delivery_app.pdf). Le support a été réalisé avec Canva aux couleurs de l’application (rouge #E70013, jaune #F5B921, noir #111114) et le logo de l’application figure sur les diapositives principales.
 
 ## 1. Ra’ad Delivery App
 
@@ -66,6 +66,10 @@ Paiement en deux temps : 50 % de dépôt par carte à la commande, puis le solde
 
 Écarté volontairement : codes promo, photo de profil et noms de restaurants en arabe.
 
-## 13. Merci
+## 13. Démonstration en vidéo
+
+Enregistrement d’écran de l’application : une commande complète, du choix du plat à la livraison.
+
+## 14. Merci
 
 Questions ? Place à la démonstration en direct (voir [demo-script.md](demo-script.md)).
