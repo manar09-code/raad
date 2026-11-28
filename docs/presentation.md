@@ -1,53 +1,71 @@
 # Présentation de Ra’ad
 
-Contenu des 7 diapositives de la présentation (15 minutes).
+Contenu des 13 diapositives de la présentation, dans l’ordre. Le support a été réalisé avec Canva aux couleurs de l’application (rouge #E70013, jaune #F5B921, noir #111114) et le logo de l’application figure sur les diapositives principales.
 
-## 1. Ra’ad
+## 1. Ra’ad Delivery App
 
-Application de livraison de repas en Tunisie. Projet de développement mobile, Kotlin.
+2 applications mobiles + 2 applications web. Présenté par Manar Degachi.
 
-## 2. Une plateforme, quatre applications
+## 2. Pourquoi Ra’ad ?
 
-Ra’ad signifie « tonnerre » en arabe : commander auprès de restaurants tunisiens et être livré rapidement.
+Ra’ad (« tonnerre » en arabe) relie les clients, les restaurants et les livreurs : commander, payer un dépôt de 50 % par carte, suivre la livraison et noter le restaurant.
 
-| Application | Plateforme | Rôle |
-|---|---|---|
-| Client | Mobile | Commander, payer et suivre sa livraison |
-| Livreur | Mobile | Prendre des commandes et les livrer |
-| Restaurant | Web | Gérer son menu et ses commandes |
-| Administrateur | Web | Superviser toute la plateforme |
+## 3. Diagramme de cas d’utilisation
 
-## 3. Ce que chaque rôle peut faire
+Quatre acteurs dans la plateforme Ra’ad, chacun relié à ses cas d’utilisation. Tous les rôles ont une connexion sécurisée et le choix de la langue (3 langues).
 
-- **Client :** inscription et connexion, parcourir restaurants et menus, commander et payer 50 % en ligne, suivre, annuler, noter.
-- **Livreur :** voir les commandes disponibles, accepter une livraison, mettre à jour le statut, encaisser le solde en espèces.
-- **Restaurant :** gérer le menu, recevoir les commandes, accepter ou refuser, marquer comme prête.
-- **Administrateur :** statistiques, gestion des utilisateurs, gestion des restaurants, suivi des paiements.
+| Acteur | Cas d’utilisation |
+|---|---|
+| Client | Parcourir restaurants et menus, gérer le panier et commander, payer le dépôt de 50 % et le solde, suivre, annuler et noter ses commandes |
+| Livreur | Voir les livraisons disponibles, accepter et récupérer une commande, la marquer comme livrée |
+| Restaurant | Gérer son menu et les photos des plats, accepter et préparer les commandes, les marquer comme prêtes |
+| Administrateur | Consulter les statistiques de la plateforme, superviser les restaurants et les commandes |
 
-## 4. Architecture
+## 4. Diagramme de classes
 
-Quatre applications (client et livreur en Kotlin, restaurant et administrateur en web) communiquent avec une API REST (Node.js, Express, JWT, vérification des rôles). L’API accède à MongoDB Atlas et au service de paiement (passerelle simulée). Voir [architecture.md](architecture.md).
+Six classes : `User`, `Restaurant`, `MenuItem`, `Order` (avec ses `OrderItem`), `Payment` et `Review`. Les relations sont de type un à plusieurs. `Order` pointe deux fois vers `User` (client et livreur) et `Review` pointe vers `User` (l’auteur). Voir [architecture.md](architecture.md).
 
-## 5. Du panier à la livraison
+## 5. Une seule API au centre
 
-Statuts : À payer → En attente → Acceptée → Prête → En livraison → Livrée.
+2 applications mobiles, 2 tableaux de bord web, 1 API et 1 service de paiement. Seule l’API parle à la base de données.
 
-- **Paiement en deux temps :** 50 % en ligne par carte à la commande ; 50 % restants en espèces ou en ligne à la livraison. La commande n’arrive au restaurant qu’après le dépôt.
-- **Annulation :** le client annule tant que le restaurant n’a pas accepté ; le dépôt est remboursé en totalité. Même règle si le restaurant refuse.
+## 6. Architecture
 
-## 6. Modèle de données MongoDB
+Les quatre applications envoient des requêtes HTTP (JSON) à l’API Node.js + Express, qui gère la connexion des 4 rôles, le menu et les photos, les commandes et les avis. L’API lit et écrit dans MongoDB Atlas et appelle le service de paiement (serveur Node.js séparé, port 5001). Les applications n’appellent jamais la base ni le service de paiement directement.
 
-Six collections : `users`, `restaurants`, `menu_items`, `orders`, `payments`, `reviews`. Voir [architecture.md](architecture.md).
+## 7. Cycle de vie d’une commande
 
-## 7. Technologies utilisées
+Passée, acceptée, prête, récupérée, livrée. Le client peut annuler tant que le restaurant n’a pas accepté, et le dépôt est remboursé.
+
+## 8. Technologies utilisées
 
 | Domaine | Technologie |
 |---|---|
-| Mobile | Kotlin, Jetpack Compose, application Android |
-| Web | HTML, CSS, JavaScript |
+| Applications mobiles (client et livreur) | Kotlin, Jetpack Compose |
+| Applications web (restaurant et administrateur) | HTML, CSS, JavaScript |
 | API | Node.js, Express, JWT |
-| Données | MongoDB Atlas |
-| Paiement | Microservice dédié, passerelle simulée |
+| Base de données | MongoDB Atlas, accessible avec Mongoose |
+| Paiement | Serveur Node.js séparé : dépôt par carte, solde, remboursements |
 | Langues | Arabe tunisien, français, anglais |
 
-Merci de votre attention.
+## 9. Commande et paiement
+
+Paiement en deux temps : 50 % de dépôt par carte à la commande, puis le solde en espèces ou en ligne à la livraison. La commande n’arrive au restaurant qu’après le dépôt. En cas d’annulation par le client ou de refus par le restaurant, le dépôt est remboursé en totalité.
+
+## 10. Pages principales
+
+- **Application client :** restaurants, menu, panier, paiement, commandes, profil.
+- **Application livreur :** livraisons et profil (accepter, récupérer, livrer).
+- **Tableaux de bord web :** commandes et menu du restaurant, statistiques de l’administrateur.
+
+## 11. Travail réalisé
+
+34 user stories sur 34 réalisées : 4 rôles, catalogue avec photos, panier, paiement, suivi, notes avec commentaires, mode sombre et 3 langues. Voir [backlog.md](backlog.md).
+
+## 12. Ce qui a été laissé de côté
+
+Écarté volontairement : codes promo, photo de profil et noms de restaurants en arabe.
+
+## 13. Merci
+
+Questions ? Place à la démonstration en direct (voir [demo-script.md](demo-script.md)).
